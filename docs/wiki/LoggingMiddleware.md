@@ -1,81 +1,89 @@
 ---
 layer: delivery
-dependencies: [WebServer]
-security_risk: [log-injection-untrusted-headers, pii-ip-in-logs]
+dependencies: []
+security_risk: [pii-ip-in-logs]
 tech_debt: []
-last_updated: 2026-08-22
+last_updated: 2026-11-02
 ---
 
 # LoggingMiddleware
 
-**Özet:** `internal/middleware/logging.go` tüm HTTP isteklerini yakalayıp `slog` ile detaylı loglar. `responseWriter` adlı sarmalayıcı tip, `WriteHeader`/`Write`/`WriteString` çağrılarını izleyerek HTTP durum kodunu ve yazılan bayt miktarını yakalar; `Flush`/`Hijack`/`Push`/`Unwrap` arayüzlerini de temel yazıcıya ileri taşır. Log seviyesi durum koduna göre dinamik belirlenir (5xx → Error, 4xx → Warn, diğer → Info).
+**Özet:** `internal/middleware/logging.go` tüm HTTP isteklerini yakalayıp `slog` ile yapılandırılmış biçimde loglar. `responseWriter` sarmalayıcısı durum kodunu ve yazılan bayt sayısını izler; `Flush`/`Hijack`/`Push`/`Unwrap` yeteneklerini temel yazıcıya ileri taşır. İstemciden gelen `method`, `path` ve `user_agent` değerleri loglanmadan önce kontrol karakterlerinden arındırılır; `remote_ip` port'tan ayrılarak kaydedilir.
 
-**Kütüphaneler:** Go standard library (`net/http`, `log/slog`, `net`, `bufio`, `io`, `errors`, `time`).
+**Kütüphaneler:** Go standard library (`net/http`, `log/slog`, `net`, `bufio`, `io`, `errors`, `strings`, `time`).
 
-**Bağlantılar:** [[WebServer]] · [[Index]]
+**Bağlantılar:** [[WebServer]] · [[Recoverer]] · [[AppLogger]] · [[Index]]
 
 **Dosyalar:**
 - `internal/middleware/logging.go`
+- `internal/middleware/logging_test.go`
 
 ## Geniş açıklama
 
-Bu paket, Go'nun `http.Handler` desenine uyan tek bir fonksiyon (`Logger`) sunar. `Logger(logger)` çağrısı bir `func(http.Handler) http.Handler` döner; bu da [[WebServer]]'de mux'u sarmalamak için kullanılır. Sarmalanan zincir sayesinde istek/yanıt çifti tek bir noktadan izlenir.
+Paket, `func(http.Handler) http.Handler` imzasında tek bir `Logger(logger)` fonksiyonu sunar; [[WebServer]] bunu chi zincirine `r.Use` ile takar. Logger, [[Recoverer]]'ın **dışında** yer alır; böylece panik 500'e çevrildikten sonra istek logu da yazılır (sıra sözleşmesi için [[Recoverer]]).
 
 ### responseWriter sarmalayıcısı
 
-`http.ResponseWriter` arayüzü gömülerek (embedding) yazma işlemleri kesilir:
+`http.ResponseWriter` gömülüdür; kritik yazma yolları kesilir:
 
-- `WriteHeader(code)` → durum kodunu `rw.status` alanına yazar, gerçek yanıtı iletir. **Birden fazla çağrıyı yoksayar:** net/http yalnızca ilk `WriteHeader`'ı kullandığından, logun gerçek durum koduyla uyumlu kalması için burada da ilki korunur.
-- `Write(b)` → eğer `status` henüz 0 ise (açıkça `WriteHeader` çağrılmadıysa) varsayılan `200 OK` atanır. Yazılan bayt sayısı `bytesWritten` üzerinden biriktirilir.
-- `WriteString(s)` → `io.StringWriter` arayüzünü temel yazıcıya ileri taşır; böylece `io.WriteString` çağrıları ekstra bir `[]byte` dönüşümü olmadan geçer (örn. [[HTTPUtil]] içindeki `WriteHTML` bu yolu kullanır).
+| Metot | Davranış |
+|---|---|
+| `WriteHeader(code)` | İlk çağrıyı uygular ve `status`'a yazar; sonraki çağrıları yoksayar (net/http semantiğiyle uyum) |
+| `Write(b)` | İlk yazmada `wroteHeader=true`; baytları biriktirir. `status` zaten varsayılan `200`'dir |
+| `WriteString(s)` | `io.StringWriter` yolunu ileri taşır; [[HTTPUtil]]'deki `io.WriteString` ekstra `[]byte` dönüşümü yapmaz |
+| `Flush()` | Temel yazıcı `http.Flusher` ise iletir; değilse sessizce yok sayılır |
+| `Hijack()` | WebSocket/uzun poll için bağlantıyı devreder; desteklenmiyorsa hata döner |
+| `Push(target, opts)` | HTTP/2 server push; desteklenmiyorsa `http.ErrNotSupported` |
+| `Unwrap()` | `http.ResponseController`'ın sarmalayıcıyı aşmasını sağlar |
 
-Sarmalayıcı ayrıca özel yetenek arayüzlerini de ileri taşır; yoksa davranış:
-
-| Metot | Amaç | Desteklenmiyorsa |
-|---|---|---|
-| `Flush()` | SSE / streaming yanıtlar | Sessizce yok sayılır |
-| `Hijack()` | WebSocket / uzun poll için bağlantı devri | Hata döner |
-| `Push(target, opts)` | HTTP/2 server push | `http.ErrNotSupported` döner |
-| `Unwrap()` | `http.ResponseController`'ın temel yazıcıyı bulması | — (her zaman temel yazıcıyı döner) |
-
-Böylece sarmalanmış handler'dan sonra hangi durum koduyla ve kaç bayt ile yanıt verildiği bilinir; middleware zinciri streaming/WebSocket gibi senaryoları da bozmaz.
+`status` alanı `200` ile başlatılır. Böylece `WriteHeader` çağırmayan handler'larda bile logda `status=0` görünmez; regresyon `TestLoggerLogsActualStatus` ile korunur (handler hiçbir şey yazmıyor, `Write`, `WriteString`, `WriteHeader`, 204, çift `WriteHeader` senaryoları).
 
 ### Yaşam döngüsü
 
 ```mermaid
 sequenceDiagram
     participant C as İstemci
-    participant L as Logger (HTTP HandlerFunc)
+    participant L as Logger
     participant RW as responseWriter
-    participant N as Sonraki Handler (mux)
-    participant SL as slog Logger
+    participant N as Sonraki Handler
+    participant SL as slog
 
     C->>L: HTTP isteği
     L->>L: start := time.Now()
-    L->>RW: rw := &responseWriter{ResponseWriter: w}
+    L->>RW: newResponseWriter(w) // status=200
     L->>N: next.ServeHTTP(rw, r)
-    N->>RW: WriteHeader(404) / Write(...) / WriteString(...)
+    N->>RW: WriteHeader / Write / WriteString
     RW-->>C: HTTP yanıtı
     L->>L: duration := time.Since(start)
-    L->>L: level belirle (status >= 500 → Error, >= 400 → Warn, else Info)
-    L->>SL: Log(level, "HTTP Request", method, path, status, bytes, duration, remote_ip, user_agent)
+    L->>SL: Log(ctx, level, "HTTP Request", ...)
 ```
 
 ### Log alanları
 
-| Alan | Kaynak | Açıklama |
+| Alan | Kaynak | İşlem |
 |---|---|---|
-| `method` | `r.Method` | HTTP metodu |
-| `path` | `r.URL.Path` | İstenen yol |
-| `status` | `rw.status` | Yanıt durum kodu |
-| `bytes` | `rw.bytesWritten` | Yazılan bayt sayısı |
-| `duration` | `time.Since(start)` | İstek süresi |
-| `remote_ip` | `r.RemoteAddr` | İstemci adresi |
-| `user_agent` | `r.UserAgent()` | İstemci User-Agent |
+| `method` | `r.Method` | `stripControlChars` |
+| `path` | `r.URL.Path` | `stripControlChars` |
+| `status` | `rw.status` | — (varsayılan 200) |
+| `bytes` | `rw.bytesWritten` | — |
+| `duration` | `time.Since(start)` | [[AppLogger]] prod'da okunur string'e çevirir |
+| `remote_ip` | `r.RemoteAddr` | `remoteIP` → port ayrılır |
+| `user_agent` | `r.UserAgent()` | `stripControlChars` |
+
+Seviye durum koduna göre seçilir: `>=500` → `Error`, `>=400` → `Warn`, diğerleri → `Info`. Kayıt `logger.Log(r.Context(), ...)` ile yazılır; istek context'i log hattına taşınır.
+
+### Güvenlik davranışları
+
+- **Log injection (S4 → kapandı):** `stripControlChars`, `r < 0x20` ve `0x7f` karakterlerini siler. `slog` handler'ları bu karakterleri zaten kaçışladığı için bu savunma derinliğidir; log çıktısı başka bir sink'e aktarılsa veya handler değişse bile ham kontrol karakteri taşınmaz. `TestUntrustedFieldsAreSanitized` görünür Unicode içeriğin korunduğunu da doğrular.
+- **PII (S5 → açık):** `remoteIP`, `net.SplitHostPort` ile portu atar; efemer port log gürültüsünü ve gereksiz PII'yi azaltır. Ancak IP'nin kendisi hâlâ loglanır; retention/anonimleştirme politikası tanımlı değildir. Ayrıştırılamayan adreslerde veri kaybını önlemek için ham değer döndürülür.
+- **`ErrAbortHandler`:** Bu middleware'e özgü değildir; [[Recoverer]] bu değeri yeniden fırlatarak net/http'nin bağlantıyı sessizce kapatma semantiğini korur.
+
+### Test kapsamı
+
+`logging_test.go`; kontrol karakteri temizliğini (satır sonu, NUL, DEL, sahte log satırı, Unicode), gerçek durum kodunun loglanmasını, `remoteIP` ayrıştırma tablosunu, port atmanın kararlılığını, `bytesWritten` sayımını ve uçtan uca `remote_ip` alanının portsuz olduğunu doğrular.
 
 ### Önemli noktalar
 
-- Middleware, `r.Context()` üzerinden context bağlamını log çağrısına aktarır; böylece istek iptal edilirse log kaydı da iptal edilebilir.
-- Varsayılan status `200` olduğundan, `WriteHeader` çağırmayan handler'lar bile doğru loglanır (`status == 0` kontrolü `Write` ve `WriteString` içinde yapılır).
-- `Unwrap` metodu sayesinde `http.NewResponseController(w)`, sarmalayıcıyı aşarak temel `ResponseWriter` üzerindeki `Flusher`/`Hijacker`/`Pusher` yeteneklerini bulabilir.
-- Bağımlılık tek yönlüdür: [[WebServer]] bu paketi kullanır, bu paket diğer internal modüllere bağımlı değildir.
+- Bağımlılık tek yönlüdür: [[WebServer]] bu paketi kullanır; paket diğer internal modüllere bağımlı değildir.
+- `responseWriter`'ın varsayılan `200` davranışı sayesinde logger tarafında "0 aslında 200" normalizasyonu gerekmez.
+- Yeni bir istemci kaynaklı alan loglanırsa `stripControlChars`'tan geçirilmelidir.

@@ -1,10 +1,12 @@
 ---
-last_updated: 2026-08-22
+last_updated: 2026-11-02
 ---
 
 # Index
 
 **Özet:** Bu dosya projenin Bilgi Grafiği ana haritasıdır (Knowledge Graph Index). Tüm wiki node'larını listeler, katman dağılımını gösterir ve bir isteğin istemciden yanıta kadar izlediği akışı özetler. Yeni bir modül/fikir araştırmadan önce buradan başlayın.
+
+> **Son INGEST:** 2026-11-02 · commit `dc74f0e` · kapsam: `cmd/web` logger ayrımı, panic recoverer, `internal/assets` paketi, markalı 404, HTMX 4.0.1 / Alpine 3.17.5 yükseltmesi, Docker multi-stage build. Yeni node'lar: [[AppLogger]], [[Recoverer]], [[AssetServer]], [[DockerDeployment]].
 
 ## Mimari Harita
 
@@ -12,15 +14,19 @@ last_updated: 2026-08-22
 flowchart LR
     subgraph Delivery
         WebServer
+        AppLogger
         SecureHeaders
         LoggingMiddleware
+        Recoverer
         HTTPUtil
         TemplViews
         StaticAssets
+        AssetServer
     end
 
     subgraph Tooling
         DevTooling
+        DockerDeployment
         Linting
         Security_Audit
         Improvements
@@ -29,51 +35,70 @@ flowchart LR
     Client[İstemci] --> WebServer
     WebServer --> SecureHeaders
     WebServer --> LoggingMiddleware
+    WebServer --> Recoverer
+    WebServer --> AppLogger
     WebServer --> HTTPUtil
     WebServer --> TemplViews
-    WebServer --> StaticAssets
+    WebServer --> AssetServer
+    AssetServer --> StaticAssets
     TemplViews --> StaticAssets
+    TemplViews --> SecureHeaders
+    TemplViews --> HTTPUtil
     DevTooling --> TemplViews
     DevTooling --> StaticAssets
     DevTooling --> WebServer
-    DevTooling --> Linting
+    DevTooling --> DockerDeployment
+    DockerDeployment --> WebServer
+    DockerDeployment --> AssetServer
     Linting --> WebServer
     Linting --> TemplViews
     Security_Audit --> WebServer
+    Security_Audit --> SecureHeaders
     Security_Audit --> LoggingMiddleware
-    Security_Audit --> StaticAssets
+    Security_Audit --> Recoverer
+    Security_Audit --> AssetServer
     Security_Audit --> Improvements
 ```
 
 ## Node Listesi
 
 ### Delivery Katmanı
-- [[WebServer]] — giriş noktası, chi v5 router (`r.Get` metot kayıtları → otomatik 405), `http.Server` timeout'ları, `r.Use` middleware
-- [[SecureHeaders]] — tüm yanıtlara güvenlik başlıkları (CSP + nosniff + DENY + Referrer-Policy); S1 çözümü
-- [[LoggingMiddleware]] — istek/yanıt loglama, `responseWriter` sarmalayıcı (WriteHeader/WriteString/Flush/Hijack/Push/Unwrap ileri taşıma), seviye mantığı
-- [[HTTPUtil]] — `httputil.WriteHTML`: Content-Type + durum kodu ile HTML yanıtı yazımı, commit sonrası hata loglama
-- [[TemplViews]] — templ view katmanı: `layout.Base` iskeleti + `pages.Home` sayfası
-- [[StaticAssets]] — Tailwind CSS (v4 `@source`) + versiyonlu HTMX/Alpine.js statik kopyaları
+- [[WebServer]] — giriş noktası, chi v5 router (`r.Get` → otomatik 405), middleware zinciri, `http.Server` timeout'ları, graceful shutdown
+- [[AppLogger]] — ortam bazlı `slog` kurulumu: prod JSON/Info, dev tint/Debug, okunur süre, TTY renk kontrolü
+- [[SecureHeaders]] — CSP + nosniff + DENY + Referrer-Policy + Permissions-Policy; HSTS yalnızca TLS'te
+- [[LoggingMiddleware]] — istek/yanıt logu, `responseWriter` sarmalayıcısı, kontrol karakteri temizliği, portsuz `remote_ip`
+- [[Recoverer]] — panik → yapılandırılmış log + stack → 500; `ErrAbortHandler` yeniden fırlatma, zincir sırası sözleşmesi
+- [[HTTPUtil]] — `httputil.WriteHTML`: Content-Type + durum kodu ile HTML yanıtı, commit sonrası hata loglama
+- [[TemplViews]] — templ view katmanı: `layout.Base`, `pages.Home`, `pages.NotFound`
+- [[StaticAssets]] — Tailwind v4 `@source` + sürümlü HTMX 4.0.1 / Alpine 3.17.5 / compat 4.0.1 kopyaları
+- [[AssetServer]] — `internal/assets`: dizin listeleme kapalı, cache politikası, başlangıçta kök doğrulama
 
 ### Araçlar / Süreç
 - [[DevTooling]] — `Makefile` (dev/build/lint) + `.air.toml` hot-reload pipeline
-- [[Linting]] — golangci-lint v2 konfigürasyonu: linter seti, ayarlar, exclusions, gofumpt/gci formatter'ları
-- [[Security_Audit]] — OWASP + performans denetim raporu (2026-08-22): bulgular seviyelere göre listeli, temiz alanlar belgeli
-- [[Improvements]] — denetimden çıkan önceliklendirilmiş çözüm backlog'u (P1 graceful shutdown → P3 hijyen)
+- [[DockerDeployment]] — 5 aşamalı multi-stage Docker build, `APP_ENV=production`, `STATIC_DIR`, non-root runtime
+- [[Linting]] — golangci-lint v2 konfigürasyonu: linter seti, ayarlar, exclusion'lar, gofumpt/gci
+- [[Security_Audit]] — OWASP + performans denetimi (2026-11-02): açık bulgular yalnızca LOW
+- [[Improvements]] — önceliklendirilmiş backlog: kapanan I1–I7, açık I8–I16
 
 ## Bağımlılık Grafiği
 
 ```mermaid
 graph TD
+    WebServer --> SecureHeaders
     WebServer --> LoggingMiddleware
+    WebServer --> Recoverer
+    WebServer --> AppLogger
     WebServer --> HTTPUtil
     WebServer --> TemplViews
-    WebServer --> StaticAssets
+    WebServer --> AssetServer
+    LoggingMiddleware --> AppLogger
+    Recoverer --> AppLogger
+    AssetServer --> StaticAssets
     TemplViews --> StaticAssets
-    TemplViews --> WebServer
-    StaticAssets --> TemplViews
+    TemplViews --> HTTPUtil
+    DevTooling --> DockerDeployment
     DevTooling --> Linting
-    Linting --> WebServer
+    Security_Audit --> Improvements
 ```
 
 ## Uçtan Uca İstek Akışı
@@ -81,35 +106,51 @@ graph TD
 ```mermaid
 sequenceDiagram
     participant C as Tarayıcı (HTMX/Alpine)
-    participant MW as LoggingMiddleware
-    participant M as ServeMux
+    participant SH as SecureHeaders
+    participant L as Logger
+    participant R as Recoverer
+    participant M as chi Router
     participant V as TemplViews
     participant U as HTTPUtil
-    participant S as StaticAssets
+    participant A as AssetServer
 
-    C->>MW: GET / (HTML isteği)
-    MW->>M: istek loglama başlar
-    M->>V: pages.Home + layout.Base render
-    V->>S: /static/css/styles.css, htmx_2.0.10.min.js, alpinejs_3.16.2.min.js
-    V-->>MW: HTML yanıtı
-    MW-->>C: status, bytes, duration loglu yanıt
+    C->>SH: GET /
+    SH->>L: güvenlik başlıkları set edildi
+    L->>R: responseWriter ile sarmalandı
+    R->>M: route eşleşmesi
+    M->>V: pages.Home + layout.Base
+    V-->>L: HTML
+    L-->>C: status/bytes/duration loglu yanıt
 
-    C->>MW: GET /api/status (HTMX fragment)
-    MW->>M: loglama
-    M->>U: WriteHTML(w, 200, fragment div#status-box)
-    U-->>MW: text/html#59; charset=utf-8 yanıtı
-    MW-->>C: yanıt (HTML fragment)
+    C->>SH: GET /static/css/styles.css
+    SH->>L: istek logu başlar
+    L->>M: route
+    M->>A: StripPrefix sonrası handler
+    A-->>C: 200 + Cache-Control (must-revalidate)
+
+    C->>SH: GET /api/status (HTMX)
+    SH->>L: istek logu
+    L->>M: route
+    M->>U: WriteHTML(200, fragment)
+    U-->>C: text/html; charset=utf-8
+
+    C->>SH: POST /api/status
+    M-->>C: 405 + Allow: GET
 ```
 
 ## İnceleme Rehberi
 
 1. Uygulamanın nereden başladığını görmek için → [[WebServer]]
-2. Yanıt güvenlik başlıkları için → [[SecureHeaders]]
-3. Her isteğin nasıl loglandığını anlamak için → [[LoggingMiddleware]]
-4. HTML yanıtlarının nasıl yazıldığı için → [[HTTPUtil]]
-5. Sayfa render ve component hiyerarşisi için → [[TemplViews]]
-6. Stillerin nasıl derlendiği için → [[StaticAssets]]
-7. Geliştirme/üretim pipeline'ı için → [[DevTooling]]
-8. Lint kural ve istisnaları için → [[Linting]]
-9. Güvenlik/performans riskleri ve temiz alanlar için → [[Security_Audit]]
-10. Risk giderme planı ve refactor sırası için → [[Improvements]]
+2. Log biçimi/seviyesi ve ortam davranışı için → [[AppLogger]]
+3. Yanıt güvenlik başlıkları için → [[SecureHeaders]]
+4. Her isteğin nasıl loglandığını anlamak için → [[LoggingMiddleware]]
+5. Paniklerin nasıl 500'e çevrildiğini görmek için → [[Recoverer]]
+6. HTML yanıtlarının nasıl yazıldığı için → [[HTTPUtil]]
+7. Sayfa render ve component hiyerarşisi için → [[TemplViews]]
+8. Stillerin/JS varlıklarının nasıl derlendiği için → [[StaticAssets]]
+9. Statik varlıkların nasıl sunulduğu ve cache'lendiği için → [[AssetServer]]
+10. Geliştirme/üretim pipeline'ı için → [[DevTooling]]
+11. Konteyner imajının nasıl üretildiği için → [[DockerDeployment]]
+12. Lint kural ve istisnaları için → [[Linting]]
+13. Güvenlik/performans riskleri ve temiz alanlar için → [[Security_Audit]]
+14. Risk giderme planı ve refactor sırası için → [[Improvements]]

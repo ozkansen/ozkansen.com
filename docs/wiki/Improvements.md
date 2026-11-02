@@ -1,19 +1,19 @@
 ---
 layer: repository
-dependencies: [WebServer, LoggingMiddleware, HTTPUtil, StaticAssets]
-last_updated: 2026-08-22
+dependencies: [Security_Audit, WebServer, SecureHeaders, LoggingMiddleware, Recoverer, AssetServer, DockerDeployment]
+last_updated: 2026-11-02
 ---
 
 # Improvements
 
-**Özet:** Bu node, [[Security_Audit]] denetiminden çıkan bulguların önceliklendirilmiş çözüm backlog'udur. Her madde, ilgili modül sayfasına köşeli parantez linkiyle bağlanır ve wiki seviyesinde somut uygulama önerisi içerir; kod, madde tek tek onaylanıp uygulandığında değiştirilir (AUDIT operasyonu kodu değiştirmez). Öncelikler P1 (önce) → P3 (sonra) şeklinde sıralanmıştır.
+**Özet:** Bu node, [[Security_Audit]] bulgularından doğan önceliklendirilmiş çözüm backlog'udur. 2026-11-02 itibarıyla eski P1 serisinin tamamı (graceful shutdown, security headers, metot guard'ı, log sanitization, repo hijyeni, handler sadeleştirmesi) kapanmıştır. Açık maddeler yalnızca `[LOW]` sertleştirme ve operasyonel hijyen kalemleridir; hiçbiri yayına engel değildir.
 
-**Kütüphaneler/Standartlar:** Go standard library (`net/http`, `os/signal`, `context`, `embed`), OWASP secure headers rehberi.
+**Kütüphaneler/Standartlar:** Go standard library (`net/http`, `context`, `os/signal`), OWASP secure headers rehberi, Docker multi-stage build best practices.
 
-**Bağlantılar:** [[Security_Audit]] · [[WebServer]] · [[LoggingMiddleware]] · [[StaticAssets]] · [[Index]]
+**Bağlantılar:** [[Security_Audit]] · [[WebServer]] · [[SecureHeaders]] · [[LoggingMiddleware]] · [[Recoverer]] · [[AssetServer]] · [[DockerDeployment]] · [[Index]]
 
 **Dosyalar:**
-- Etkilenecek dosyalar: `cmd/web/main.go`, `internal/middleware/logging.go`, `static/`
+- Etkilenecek dosyalar: `Dockerfile`, `.dockerignore`, `internal/assets/assets.go`, `internal/middleware/secureheaders.go`, `static/js/`
 
 ## Geniş açıklama
 
@@ -21,135 +21,77 @@ last_updated: 2026-08-22
 
 ```mermaid
 flowchart TD
-    subgraph P1["P1 — Üretim Hazırlığı"]
-        I1["I1: Graceful shutdown<br/>→ WebServer"]
+    subgraph DONE["✅ Kapananlar"]
+        I1["I1 Graceful shutdown"]
+        I2["I2 Security headers"]
+        I3["I3 /api/status 405"]
+        I5["I5 Log sanitization"]
+        I6["I6 Repo hijyeni"]
+        I7["I7 Handler sadeleştirme"]
     end
     subgraph P2["P2 — Sertleştirme"]
-        I2["I2: Security headers middleware<br/>→ WebServer"]
-        I3["I3: /api/status method guard<br/>→ WebServer"]
-        I4["I4: go:embed static<br/>→ WebServer + StaticAssets"]
+        I13["I13 HSTS proxy desteği"]
+        I15["I15 Alpine CSP build"]
+        I14["I14 Log retention / PII"]
     end
-    subgraph P3["P3 — Hijyen"]
-        I5["I5: Log sanitization<br/>→ LoggingMiddleware"]
-        I6["I6: .DS_Store ignore + artifact temizliği"]
-        I7["I7: apiStatusHandler basitleştirme"]
+    subgraph P3["P3 — Operasyonel hijyen"]
+        I4["I4 go:embed statik"]
+        I8["I8 JS cache anahtarı"]
+        I9["I9 templ sürüm pinleme"]
+        I10["I10 npm ci"]
+        I11["I11 HEALTHCHECK"]
+        I12["I12 .dockerignore"]
+        I16["I16 Commit sonrası panik dokümantasyonu"]
     end
 ```
 
-### I1 — Graceful shutdown `[HIGH]` → [[WebServer]]
+### Kapanan maddeler
 
-`ListenAndServe` bloğu sinyal yönetimiyle sarılmalı:
+| ID | Konu | Kanıt |
+|---|---|---|
+| I1 | Graceful shutdown | `signal.NotifyContext` + `Shutdown(10s)` + `shutdownDone` ([[WebServer]]) |
+| I2 | Güvenlik başlıkları | `middleware.SecureHeaders` zincirin en dışında ([[SecureHeaders]]) |
+| I3 | `/api/status` metot guard'ı | chi `r.Get` → otomatik `405 + Allow: GET`; `TestRouterMethodNotAllowed` |
+| I5 | Log sanitization | `stripControlChars` + `remoteIP`; `TestUntrustedFieldsAreSanitized` |
+| I6 | Repo hijyeni | `.DS_Store` ignore, minified CSS kararı |
+| I7 | `apiStatusHandler` sadeleştirmesi | Düz fonksiyon + `const statusFragment` |
 
-```go
-srv := &http.Server{ /* mevcut ayarlar */ }
+### P2 — Sertleştirme
 
-ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-defer stop()
+#### I13 — HSTS'in ters proxy arkasında desteklenmesi `[LOW]` → [[SecureHeaders]]
+TLS reverse proxy'de sonlanıyorsa `r.TLS` nil olur ve HSTS gönderilmez. Güvenilir proxy listesi (ör. `TRUSTED_PROXIES` env) tanımlanıp yalnızca bu kaynaklardan gelen `X-Forwarded-Proto: https` dikkate alınmalıdır. Doğrudan başlığa güvenmek sahteciliğe açıktır; bu yüzden mevcut kod bilinçli olarak bekliyor.
 
-go func() {
-    <-ctx.Done()
-    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-    defer cancel()
-    if err := srv.Shutdown(shutdownCtx); err != nil {
-        logger.Error("Kapanma hatası", slog.String("error", err.Error()))
-    }
-}()
+#### I14 — Log retention ve PII politikası `[LOW]` → [[LoggingMiddleware]]
+`remote_ip` hâlâ tam IP olarak loglanıyor. Seçenekler: (a) son octet maskeleme (`203.0.113.0`), (b) retention süresini (ör. 30 gün) log altyapısında tanımlama, (c) kamuya açık dağıtımda IP loglamayı tamamen kapatma. Karar dağıtım ortamına bağlıdır.
 
-if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-    logger.Error("Sunucu başlatılamadı", slog.String("error", err.Error()))
-    os.Exit(1)
-}
-logger.Info("Sunucu düzgün kapatıldı")
-```
+#### I15 — Alpine CSP build'ine geçiş `[LOW]` → [[SecureHeaders]]
+`script-src 'self' 'unsafe-eval'` zayıflığını kaldırmak için `@alpinejs/csp` kullanılmalı ve `x-data` ifadeleri `Alpine.data()` kayıtlarına taşınmalıdır. Alternatif: tek demo kartını vanilla JS'e çevirip Alpine'i tamamen kaldırmak.
 
-**Etki:** Deploy/restart sırasında in-flight istekler tamamlanır; Docker/K8s `SIGTERM` akışıyla uyumlu hale gelir.
+### P3 — Operasyonel hijyen
 
-### I2 — Security headers middleware `[MEDIUM]` → [[WebServer]] — ✅ UYGULANDI (2026-08-22)
+#### I4 — Statik varlıkları gömme (`go:embed`) `[LOW]` → [[AssetServer]]
+`STATIC_DIR` ile CWD bağımlılığı yönetilebilir hale geldi; ancak varsayılan hâlâ `./static`. Tek-binary dağıtım istenirse `//go:embed static` + `fs.Sub` ile kök tamamen binary'ye gömülebilir. Dizin listeleme ve cache davranışı [[AssetServer]]'da zaten çözüldüğü için embed geçişi yalnızca kök seçimini etkiler.
 
-**Orijinal önerideki hata (düzeltildi):** Aşağıda ilk yazılan `script-src 'self'` CSP'si **Alpine.js'i kırar** — Alpine, `x-data="{ open: false }"` ve `@click="open = !open"` ifadelerini çalışma zamanında `new Function()` ile derler (eval eşdeğeri) ve CSP bunu yasakladığında bileşenler sessizce çalışmaz. Bu yüzden `script-src`'ye `'unsafe-eval'` eklendi; buna karşılık **inline script ve harici kaynak yasağı korunur** (klasik XSS payload'ı `<script src=evil.com>` ve inline `<script>` enjeksiyonları hâlâ engellenir).
+#### I8 — JS cache anahtarını sürümden türetme `[LOW]` → [[AssetServer]]
+`cacheControl` yalnızca `js/` önekine bakıyor. İyileştirme: dosya adında `_<semver>` deseni arayan bir doğrulama eklemek; eşleşmeyen dosyalar için `must-revalidate` dönmek. Böylece sürümsüz JS yanlışlıkla 1 yıl cache'lenmez. [[StaticAssets]]'teki "sürüm numarası zorunlu" kuralı otomatikleşir.
 
-**Uygulanan nihai çözüm** (`internal/middleware/secureheaders.go`, [[SecureHeaders]]):
+#### I9 — `templ` aracını pinleme `[LOW]` → [[DockerDeployment]]
+`tools-templ` aşaması `go install .../templ@latest` kullanıyor. `go.mod`'daki `templ` sürümüyle eşleşen sabit bir sürüm (`@v0.3.1100`) yazılmalı; aksi halde build çıktısı araç sürümüne göre değişebilir.
 
-```go
-r.Use(middleware.SecureHeaders) // chi zincirinde en dış konum
+#### I10 — `npm ci` kullanımı `[LOW]` → [[DockerDeployment]]
+`package-lock.json` mevcut olduğu halde Docker `npm install` çalıştırıyor. `npm ci` deterministik kurulum sağlar ve lockfile ile `package.json` uyuşmazlığında hata verir.
 
-// secureheaders.go
-const cspPolicy = "default-src 'self'; " +
-    "script-src 'self' 'unsafe-eval'; " +
-    "style-src 'self'; img-src 'self' data:; " +
-    "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+#### I11 — `HEALTHCHECK` `[LOW]` → [[DockerDeployment]]
+Runtime imajına `GET /api/status` veya `/` üzerinden hafif bir healthcheck eklenebilir. `curl`/`wget` kurulumu istemiyorsanız küçük bir Go healthcheck binary'si veya orchestrator probe'u tercih edilmelidir.
 
-func SecureHeaders(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        h := w.Header()
-        h.Set("X-Content-Type-Options", "nosniff")
-        h.Set("X-Frame-Options", "DENY") // modern karşılığı: frame-ancestors 'none'
-        h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-        h.Set("Content-Security-Policy", cspPolicy)
-        next.ServeHTTP(w, r)
-    })
-}
-```
+#### I12 — `.dockerignore` `[LOW]` → [[DockerDeployment]]
+`node_modules`, `dist`, `.git`, `tmp` gibi dizinler build context'e giriyor. Bir `.dockerignore` dosyası build süresini ve context boyutunu ciddi biçimde düşürür; ayrıca yanlışlıkla hassas dosya kopyalanmasını engeller.
 
-**Kalan risk ve gelecek seçenekler:** `'unsafe-eval'` eval tabanlı sömürülere kapı aralar (dar bir zayıflık). Tamamen kapatmak için: (a) Alpine'in resmi CSP build'i (`@alpinejs/csp`) kullanılır ve ifadeler `Alpine.data()` kaydına taşınır, ya da (b) tek demo kartı için Alpine tamamen kaldırılır. Karar bir sonraki INGEST'te verilebilir.
-
-Doğrulama: `/` ve `/api/status` yanıtlarında 4 header set; 405 yanıtlarında da mevcut (zincir en dışta).
-
-### I3 — `/api/status` metot guard'ı `[MEDIUM]` → [[WebServer]] — ✅ KAPANDI (chi geçişiyle, 2026-08-22)
-
-**Tarihçe:** ServeMux döneminde önce `mux.HandleFunc("GET /api/status", ...)` metot deseni denendi; catch-all `/` route'u POST isteklerini kendi altına düşürdüğü için işe yaramadı (ServeMux yalnızca hiçbir desen eşleşmezken 405 üretir; httptest deneyiyle kanıtlandı). Geçici olarak handler içi guard kullanıldı.
-
-**Nihai durum:** Router **chi v5**'e geçirildi. chi'de metot-kayıtlı route'lar (`r.Get`) diğer metotlara otomatik `405 Method Not Allowed + Allow: GET` döndürür ve catch-all önceliği tuzağı yoktur → handler içindeki guard kaldırıldı, çözüm router seviyesine indi.
-
-Doğrulama: GET → 200 + fragment; POST/DELETE → `405 + Allow: GET`; bilinmeyen yol → `404`.
-
-### I4 — Statik varlıkları gömme (`go:embed`) `[MEDIUM]` → [[StaticAssets]]
-
-CWD bağımlılığını kökten çözer ve dağıtımı tek-binary yapar:
-
-```go
-//go:embed static
-var staticFS embed.FS
-
-sub, _ := fs.Sub(staticFS, "static")
-mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(sub))))
-```
-
-Not: Embed yaklaşımı dizin listelemesini de doğal olarak kapatmaz; S3 için ayrıca özel bir handler veya listeleme kapatan sarmalayıcı gerekir. Alternatif (embed istenmezse): statik kök yolunu `-static` flag'i/env ile konfigüre et. Karar bu madde uygulandığında verilmelidir.
-
-### I5 — Log sanitization `[LOW]` → [[LoggingMiddleware]]
-
-User-Agent/path değerleri loglamadan önce kontrol karakterlerinden arındırılmalı:
-
-```go
-func sanitize(s string) string {
-    return strings.Map(func(r rune) rune {
-        if r < 0x20 || r == 0x7f { // kontrol karakterleri
-            return -1
-        }
-        return r
-    }, s)
-}
-```
-
-Ayrıca S5 (IP/PII): kamuya açık dağıtımda IP'nin son octet'inin maskelenmesi ya da log retention süresinin belgelenmesi önerilir.
-
-### I6 — Repo hijyeni `[LOW]` — ✅ KAPANDI (2026-08-22)
-
-- [x] `.gitignore`'a `.DS_Store` eklendi.
-- [x] Minified `styles.css` artifact'i karar sahibi tarafından commitlendi.
-
-### I7 — `apiStatusHandler` basitleştirme `[LOW]` → [[WebServer]]
-
-Fabrika fonksiyonu yerine doğrudan tanım yeterli (fragment sabit olduğundan state gerekmiyor):
-
-```go
-var apiStatusHandler = func(w http.ResponseWriter, _ *http.Request) {
-    httputil.WriteHTML(w, http.StatusOK, statusFragment)
-}
-```
+#### I16 — Commit sonrası panik davranışının belgelenmesi `[LOW]` → [[Recoverer]]
+Yanıt başlıkları gönderildikten sonra oluşan panikte 500 uygulanamaz; istemci yarım yanıt alır. HTTP protokolünün sınırı olan bu davranış [[Recoverer]] sayfasında `tech_debt` olarak izleniyor. Gelecekte streaming/SSE eklenirse `http.ResponseController` ve tamponlama stratejisi yeniden değerlendirilmelidir.
 
 ### Süreç notu
 
-- Bu backlog'daki maddeler uygulandıkça ilgili modül sayfalarının `security_risk`/`tech_debt` alanları boşaltılır ve [[Security_Audit]] bulgu tabloları güncellenir.
-- Yeni middleware eklenirse INGEST ile wiki'ye yeni node açılmalıdır.
+- Yeni bir madde uygulandığında ilgili modülün `security_risk`/`tech_debt` front-matter'ı ve [[Security_Audit]] tablosu aynı INGEST'te güncellenmelidir.
+- Yeni middleware/paket eklenirse wiki'ye yeni node açılmalı ve [[Index]] grafiğine bağlanmalıdır.
+- Öncelik tanımı: P2 = dağıtım sertleştirmesi, P3 = hijyen/otomasyon. Açık `[HIGH]` madde yoktur.

@@ -1,68 +1,104 @@
 ---
 layer: delivery
-dependencies: [SecureHeaders, LoggingMiddleware, TemplViews, StaticAssets, HTTPUtil]
+dependencies: [SecureHeaders, LoggingMiddleware, Recoverer, AppLogger, TemplViews, StaticAssets, AssetServer, HTTPUtil]
 security_risk: []
-tech_debt: [graceful-shutdown-missing, cwd-relative-static-path, apistatus-handler-indirection]
-last_updated: 2026-08-22
+tech_debt: [cwd-relative-static-default]
+last_updated: 2026-11-02
 ---
 
 # WebServer
 
-**Özet:** `cmd/web/main.go` uygulamanın tek giriş noktasıdır (delivery katmanı). `slog` üzerine renkli text handler kurar, **chi router** ile route'ları tanımlar ve tüm istekleri logging middleware'inden geçirir. `:8080` portunda timeout'ları tanımlı bir `http.Server` ile bloklanarak HTTP sunucusunu ayağa kaldırır.
+**Özet:** `cmd/web` paketi uygulamanın giriş noktasıdır. `main.go`, ortama duyarlı logger'ı kurar, **chi v5** router'ını middleware zinciri ve route'larla inşa eder, timeout'ları tanımlı bir `http.Server` başlatır ve `SIGINT`/`SIGTERM` için graceful shutdown uygular. `logging.go` ise JSON/metin log seçimini ve okunur süre biçimini yönetir (ayrıntı: [[AppLogger]]).
 
-**Kütüphaneler:** Go standard library (`net/http`, `log/slog`, `os`, `time`), `github.com/go-chi/chi/v5` (router + metot bazlı route), `github.com/lmittmann/tint` (renkli text handler), `github.com/a-h/templ` (templ component handler), `ozkansen.com/internal/httputil`.
+**Kütüphaneler:** Go standard library (`net/http`, `log/slog`, `context`, `errors`, `os`, `os/signal`, `syscall`, `time`), `github.com/go-chi/chi/v5` (router), `github.com/a-h/templ` (component handler), `github.com/lmittmann/tint` (geliştirme log handler'ı), `ozkansen.com/internal/*`.
 
-**Bağlantılar:** [[SecureHeaders]] · [[LoggingMiddleware]] · [[TemplViews]] · [[StaticAssets]] · [[HTTPUtil]] · [[Linting]] · [[Index]]
+**Bağlantılar:** [[SecureHeaders]] · [[LoggingMiddleware]] · [[Recoverer]] · [[AppLogger]] · [[TemplViews]] · [[StaticAssets]] · [[AssetServer]] · [[HTTPUtil]] · [[DockerDeployment]] · [[Index]]
 
 **Dosyalar:**
 - `cmd/web/main.go`
+- `cmd/web/logging.go`
+- `cmd/web/router_test.go`
+- `cmd/web/logging_test.go`
 
 ## Geniş açıklama
 
-Uygulama, kişisel bir web sitesini sunan minimal bir Go web sunucusudur. Katman mantığı: giriş noktası → statik dosya sunucusu + route tanımları → middleware sarmalayıcı.
+Uygulama, kişisel bir web sitesini sunan minimal bir Go sunucusudur. `main` yalnızca süreç yaşam döngüsünü yönetir; route ve middleware kurulumu test edilebilirlik için `newRouter(logger, staticRoot)` fonksiyonuna ayrılmıştır.
 
 ### Başlatma sırası
 
-1. **Logger kurulumu:** `slog` default logger olarak `tint.NewTextHandler(os.Stdout, ...)` ile atanır. `LevelDebug` seviyesi ve `time.Kitchen` zaman formatı kullanılır; bu sayede geliştirme ortamında renkli, okunabilir loglar üretilir.
-2. **Router:** `chi.NewRouter()` ile router oluşturulur (2026-08-22'de `http.ServeMux`'tan chi v5'e geçildi; gerekçe: metot bazlı route, otomatik 405/404 ve büyüme öngörüsü — bkz. [[Improvements]]).
-3. **Middleware zinciri:** `r.Use(middleware.SecureHeaders)` (en dış — hata yanıtları dahil her yanıt güvenlik header'lı, bkz. [[SecureHeaders]]) + `r.Use(middleware.Logger(logger))`. stdlib uyumlu imzalar doğrudan Use ile takılır. **Kural:** chi'de tüm `Use` çağrıları route kayıtlarından önce yapılmalıdır, aksi halde süreç başlangıçta panikler.
-4. **Statik dosyalar:** `./static` dizini `/static/*` altında servis edilir (`http.StripPrefix` ile prefix kırpılır).
-5. **Sayfa route'u:** `/` → `r.Get("/", templ.Handler(pages.Home("Özkan")).ServeHTTP)` ile anasayfa render edilir.
-6. **API route'u:** `/api/status` → HTMX istekleri için sadece bir HTML parçası (fragment) döner; tam sayfa render edilmez. Yanıt `httputil.WriteHTML(w, http.StatusOK, statusFragment)` ile yazılır (bkz. [[HTTPUtil]]). Route `r.Get` ile kayıtlı olduğundan diğer metotlara chi otomatik olarak `405 Method Not Allowed` + `Allow: GET` döner — eski handler içi guard bu sayede kaldırıldı.
-7. **Sunucu:** `http.Server{Handler: r}` ile `ListenAndServe`. Timeout'lar: `ReadHeaderTimeout: 10s`, `ReadTimeout: 30s`, `WriteTimeout: 30s`, `IdleTimeout: 60s` (gosec G114 uyumlu).
+1. **Logger:** `newLogger(os.Getenv("APP_ENV"), os.Stdout)` ile ortam bazlı handler seçilir ve `slog.SetDefault` ile global yapılır ([[AppLogger]]).
+2. **Router:** `chi.NewRouter()`; chi'de tüm `Use` çağrıları route kayıtlarından **önce** yapılmalıdır.
+3. **Middleware zinciri (dıştan içe):**
+   - `SecureHeaders` — en dışta; hata yanıtları dahil her yanıt güvenlik başlıklı ([[SecureHeaders]]).
+   - `Logger(logger)` — istek/yanıt logu ve `responseWriter` sarmalayıcısı ([[LoggingMiddleware]]).
+   - `Recoverer(logger)` — en içte; panik → 500 + log ([[Recoverer]]).
+4. **Statik varlıklar:** `assets.New(os.Getenv("STATIC_DIR"))` ile handler kurulur; hata varsa `newRouter` hata döndürür ve süreç başlamaz. `/static/*` → `http.StripPrefix("/static/", handler)` ([[AssetServer]]).
+5. **Sayfa route'u:** `GET /` → `templ.Handler(pages.Home("Özkan")).ServeHTTP` ([[TemplViews]]).
+6. **API route'u:** `GET /api/status` → `apiStatusHandler`; `httputil.WriteHTML` ile sabit `statusFragment` döner ([[HTTPUtil]]). Diğer metotlara chi otomatik `405 + Allow: GET` üretir.
+7. **404:** `r.NotFound(templ.Handler(pages.NotFound(), templ.WithStatus(404)).ServeHTTP)` ile markalı 404 sayfası.
+8. **Sunucu:** `http.Server` timeout'ları `ReadHeaderTimeout: 10s`, `ReadTimeout: 30s`, `WriteTimeout: 30s`, `IdleTimeout: 60s` (gosec G114 uyumlu).
+9. **Graceful shutdown:** `signal.NotifyContext(SIGINT, SIGTERM)`; ayrı goroutine `server.Shutdown` çağırır, `shutdownDone` kanalı drain bitmeden sürecin çıkmamasını sağlar.
 
-### İstek akışı
+### Middleware ve route haritası
 
 ```mermaid
 flowchart LR
-    Client[İstemci / HTMX / Tarayıcı] -->|"GET /"| Chi["chi Router"]
-    Client -->|"GET /static/..."| Chi
-    Client -->|"POST /api/status → 405"| Chi
-    Client -->|"bilinmeyen yol → 404"| Chi
+    C[İstemci / HTMX / Tarayıcı] --> SH["SecureHeaders"]
+    SH --> L["Logger<br/>(responseWriter)"]
+    L --> R["Recoverer"]
+    R --> MUX["chi Route Tablosu"]
 
-    subgraph MW [r.Use Zinciri]
-        SH[SecureHeaders] --> LMW[Logger / responseWriter]
-    end
+    MUX -->|"GET /"| Home["templ.Handler(pages.Home('Özkan'))"]
+    MUX -->|"GET /api/status"| API["apiStatusHandler"]
+    MUX -->|"POST /api/status"| M405["405 + Allow: GET"]
+    MUX -->|"/static/*"| AS["AssetServer<br/>(StripPrefix)"]
+    MUX -->|"bilinmeyen"| NF["pages.NotFound (404)"]
 
-    Chi --> MW
-    LMW --> Routes[chi Route Tablosu]
-
-    Routes -->|"GET /"| HomeHandler["templ.Handler(pages.Home)"]
-    Routes -->|"GET /api/status"| APIHandler["apiStatusHandler"]
-    Routes -->|"/static/*"| FileServer[FileServer + StripPrefix]
-
-    HomeHandler --> Base["layout.Base (html shell)"]
-    HomeHandler --> HomeComp["pages.Home (içerik)"]
-    Base --> Static["./static/css/styles.css + JS"]
-    APIHandler --> HTMLUtil["httputil.WriteHTML"]
+    Home --> Views["layout.Base + pages.Home"]
+    API --> HTML["httputil.WriteHTML"]
 ```
+
+### Graceful shutdown akışı
+
+```mermaid
+sequenceDiagram
+    participant OS as OS (SIGTERM)
+    participant M as main
+    participant G as shutdown goroutine
+    participant S as http.Server
+    participant L as slog
+
+    M->>M: signal.NotifyContext(...)
+    M->>S: ListenAndServe()
+    OS->>G: ctx.Done()
+    G->>G: stop() (ikinci sinyal zorlar)
+    G->>L: "Kapanma sinyali alındı"
+    G->>S: Shutdown(10s timeout)
+    S-->>G: in-flight istekler biter / timeout
+    G->>L: "Sunucu düzgün kapatıldı" veya hata
+    G-->>M: close(shutdownDone)
+    M->>M: <-shutdownDone → çıkış
+```
+
+`ListenAndServe` normal kapanmayı `http.ErrServerClosed` ile bildirir; bu hata olarak değerlendirilmez. `stop()` `defer` yerine her iki çıkış yolunda açıkça çağrılır, çünkü `os.Exit` defer'ları çalıştırmaz.
+
+### Test stratejisi
+
+`newRouter`'ın `main`'den ayrılması gerçek zinciri test etmeyi sağlar:
+
+| Test | Doğruladığı sözleşme |
+|---|---|
+| `TestRouterRecoversPanicAndLogsRequest` | Panik → 500 **ve** istek logu yazılır (zincir sırası) |
+| `TestRouterServesHome` | `/` 200 döner, gövdede "Merhaba", CSP başlığı mevcut |
+| `TestRouterNotFoundUsesPage` | Bilinmeyen yol → 404 + markalı sayfa |
+| `TestRouterMethodNotAllowed` | `POST /api/status` → 405 + `Allow: GET` |
+| `TestNewRouterFailsWithoutStaticDir` | Geçersiz statik kökte router kurulumu hata verir |
 
 ### Önemli noktalar
 
-- `/api/status` **fragment** döner (`div#status-box`), tam HTML değil. Bu, HTMX'in `hx-swap="outerHTML"` akışıyla uyumludur ve sayfa yenilenmeden güncelleme sağlar.
-- **Metot kısıtı chi'nin işidir:** `r.Get` kaydı dışındaki metotlara otomatik `405 + Allow: GET` üretilir; handler içinde guard yoktur. Eski ServeMux'ta catch-all `/` bu davranışı bozuyordu (bkz. [[Improvements]] I3 ders notu).
-- **404 semantiği değişti:** Eski catch-all `/` tüm bilinmeyen yollara anasayfayı 200 ile basardı; artık chi varsayılan NotFound handler'ı düz metin `404 page not found` döner. Markalı bir 404 sayfası istenirse `r.NotFound(...)` ile eklenebilir.
-- Hata durumunda `logger.Error(...)` ile loglanır ve `os.Exit(1)` ile süreç sonlanır (eski `log.Fatal` yaklaşımı yerine default slog logger kullanılır).
-- `Content-Type: text/html; charset=utf-8` header'ı API fragment için [[HTTPUtil]] içindeki `WriteHTML` tarafından set edilir.
-- Yanıt yazma hataları handler'da değil, `WriteHTML` içinde merkezî olarak loglanır; bu, [[Linting]]'deki `errcheck` kuralının gereğini de karşılar.
-- `http.Server` yapısı, `ReadHeaderTimeout` gibi alanlarla slowloris tarzı saldırılara karşı sınır koyar. Zaman aşımı değerleri `main.go` içinde sabittir.
+- **Metot kısıtı chi'nin işidir:** `r.Get` dışındaki metotlara otomatik `405 + Allow: GET`; handler içinde guard yoktur. Eski ServeMux catch-all tuzağı bu geçişle kapandı ([[Improvements]] I3).
+- **Statik kök:** `STATIC_DIR` verilmezse `./static` kullanılır. Kök başlangıçta doğrulanır; yanlış dizinden çalıştırmak sessiz 404 değil, açık başlangıç hatasıdır. Tam CWD bağımsızlığı için `go:embed` alternatifi hâlâ açıktır ([[Improvements]] I4).
+- **404 semantiği:** chi'nin düz metin 404'ü yerine `pages.NotFound` render edilir; durum kodu `templ.WithStatus(404)` ile korunur.
+- **`statusFragment` sabittir:** Kullanıcı girdisi içermediği için XSS/template injection yüzeyi yoktur; `hx-swap="outerHTML"` ile uyumludur.
+- **Hata yolları:** Router kurulum hatası ve `ListenAndServe` hatası `logger.Error` + `os.Exit(1)` ile sonlanır; yanıt yazma hataları [[HTTPUtil]] içinde loglanır.
+- **Prod yapılandırması:** [[DockerDeployment]] `APP_ENV=production` ve `STATIC_DIR=/app/static` verir; graceful shutdown Docker `SIGTERM` akışıyla uyumludur.

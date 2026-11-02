@@ -1,58 +1,73 @@
 ---
 layer: delivery
-dependencies: [WebServer, StaticAssets, HTTPUtil]
-last_updated: 2026-08-22
+dependencies: [StaticAssets, HTTPUtil]
+security_risk: []
+tech_debt: []
+last_updated: 2026-11-02
 ---
 
 # TemplViews
 
-**Özet:** `internal/views` paketi, templ ile yazılmış sunucu taraflı view katmanıdır. `layout.Base` tüm sayfaların ortak HTML iskeletini (head, header/nav, main, footer) sağlar; `pages.Home` ise anasayfa içeriğini üretir. Home, istemci etkileşimi için Alpine.js (`x-data`) ve HTMX (`hx-get`) örneklerini barındırır.
+**Özet:** `internal/views` paketi, templ ile yazılmış sunucu taraflı view katmanıdır. `layout.Base` ortak HTML iskeletini (head, header/nav, main, footer) sağlar; `pages.Home` anasayfa içeriğini, `pages.NotFound` ise markalı 404 sayfasını üretir. Home, istemci etkileşimi için Alpine.js (`x-data`) ve HTMX (`hx-get`) örneklerini barındırır.
 
-**Kütüphaneler:** `github.com/a-h/templ` (type-safe HTML template engine), Tailwind CSS sınıfları.
+**Kütüphaneler:** `github.com/a-h/templ` v0.3.1100 (type-safe HTML template engine), Tailwind CSS utility sınıfları.
 
-**Bağlantılar:** [[WebServer]] · [[StaticAssets]] · [[HTTPUtil]] · [[Index]]
+**Bağlantılar:** [[WebServer]] · [[StaticAssets]] · [[SecureHeaders]] · [[HTTPUtil]] · [[Index]]
 
 **Dosyalar:**
 - `internal/views/layout/base.templ` (+ üretilen `base_templ.go`)
 - `internal/views/pages/home.templ` (+ üretilen `home_templ.go`)
+- `internal/views/pages/notfound.templ` (+ üretilen `notfound_templ.go`)
 
 ## Geniş açıklama
 
-View katmanı iki pakete ayrılmıştır: `layout` (ortak iskelet) ve `pages` (sayfa içerikleri). `.templ` dosyaları kaynak koddur; `.templ.go` dosyaları `templ generate` ile üretilir ve **elle düzenlenmemelidir** (bkz. [[DevTooling]]).
+View katmanı iki pakete ayrılmıştır: `layout` (ortak iskelet) ve `pages` (sayfa içerikleri). `.templ` dosyaları kaynaktır; `.templ.go` dosyaları `templ generate` ile üretilir ve **elle düzenlenmemelidir** ([[DevTooling]]).
 
 ### Component hiyerarşisi
 
 ```mermaid
 flowchart TD
-    Route["GET / → templ.Handler(pages.Home)"] --> Home[pages.Home]
-    Home -->|"içerik / children"| Base[layout.Base]
+    R1["GET /"] --> Home[pages.Home]
+    R2["bilinmeyen yol"] --> NF[pages.NotFound]
 
-    Base --> Head["<head>: meta, title, styles.css, htmx_2.0.10.min.js, alpinejs_3.16.2.min.js"]
-    Base --> Header["header: Personal Space logo + nav (Anasayfa / Projeler)"]
+    Home -->|"@layout.Base"| Base[layout.Base]
+    NF -->|"@layout.Base"| Base
+
+    Base --> Head["head: meta, title, styles.css<br/>htmx_4.0.1 + hx-alpine-compat + alpinejs_3.17.5"]
+    Base --> Header["header: Personal Space + nav (Anasayfa)"]
     Base --> Main["main: children slot"]
     Base --> Footer["footer: © 2026"]
 
-    Home --> Hero[Hero: isim + tanıtım]
-    Home --> AlpineCard["Alpine.js kartı: x-data open toggle"]
+    Home --> Hero["Hero: isim + tanıtım"]
+    Home --> AlpineCard["Alpine kartı: x-data open toggle"]
     Home --> HtmxCard["HTMX kartı: hx-get /api/status"]
-    HtmxCard -->|"fragment"| API["/api/status (WebServer)"]
+    HtmxCard --> API["/api/status → HTTPUtil.WriteHTML"]
 ```
 
 ### layout.Base
 
-- `Base(title string) templ.Component` → tek parametre alır, `<title>` etiketini besler.
-- İçeriği `<main>` içindeki `children...` slot'una basar. Bu desen sayesinde her sayfa ortak iskeleti yeniden yazmaz.
-- Footer ve header içinde sabit bağlantılar vardır: `/` (Anasayfa) ve `/projects` (Projeler). `/projects` için henüz route yok ([[WebServer]] notuna bakın).
-- Statik bağımlılıklar: `/static/css/styles.css`, `/static/js/htmx_2.0.10.min.js`, `/static/js/alpinejs_3.16.2.min.js` (versiyonlu dosya adları, `defer` ile yüklenir; bkz. [[StaticAssets]]).
+- `Base(title string)` tek parametre alır ve `<title>` etiketini besler.
+- İçeriği `<main>` içindeki `children...` slot'una basar; sayfalar ortak iskeleti yeniden yazmaz.
+- Header'da yalnızca `/` (Anasayfa) bağlantısı vardır; eski `/projects` bağlantısı kaldırılmıştır (route'u da yoktu).
+- Statik bağımlılıklar `defer` stratejisiyle yüklenir: HTMX ve compat normal script, Alpine `defer` ([[StaticAssets]]).
+- Dil `lang="tr"`, içerik tamamen Türkçe; footer sabittir.
 
 ### pages.Home
 
-- `Home(name string) templ.Component` → hero bölümünde gösterilen adı alır.
-- **Alpine.js örneği:** `x-data="{ open: false }"` ile tarayıcı içi durum tutulur; buton `@click` ile toggle eder, `x-show` + `x-transition` kutusu görünürlüğü yönetir. Sunucuya hiç istek atılmaz.
-- **HTMX örneği:** Buton `hx-get="/api/status"`, `hx-target="#status-box"`, `hx-swap="outerHTML"` ile sunucudan sadece HTML fragmenti çeker; tam sayfa yenilenmez.
+- `Home(name string)` hero bölümünde gösterilen adı alır; [[WebServer]] `"Özkan"` sabitiyle çağırır.
+- **Alpine.js örneği:** `x-data="{ open: false }"` tarayıcı içi durum; `@click` toggle, `x-show` + `x-transition` görünürlük. Sunucuya istek gitmez.
+- **HTMX örneği:** `hx-get="/api/status"`, `hx-target="#status-box"`, `hx-swap="outerHTML"` ile yalnızca fragment çekilir; tam sayfa yenilenmez. Fragment sabit olduğu için XSS yüzeyi yoktur ([[HTTPUtil]]).
+- Alpine değerlendirmesi `new Function()` kullandığı için CSP'de `'unsafe-eval'` gerekir ([[SecureHeaders]]).
+
+### pages.NotFound
+
+- `NotFound()` aynı `layout.Base` iskeletini kullanır; 404 görselini ve "Anasayfaya Dön" bağlantısını sunar.
+- [[WebServer]] bu component'i `templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound))` ile bağlar; görsel iyileştirme HTTP semantiğini değiştirmez.
+- Önceki chi varsayılanı düz metin `404 page not found` idi; bu sayfa onun yerini alır.
 
 ### Önemli noktalar
 
-- Türkçe içerik ve `lang="tr"` ile site tamamen Türkçe.
-- Tailwind sınıfları doğrudan template içinde yazılır; derleme sırasında [[StaticAssets]]'teki `input.css` `@source` direktifleri `.templ` dosyalarını tarar.
-- Home, `@layout.Base(...)` çağrısı içinde kendi içeriğini bir closure component olarak ileterek render eder.
+- Tailwind sınıfları doğrudan template içinde yazılır; derlemede `input.css` `@source` taraması bunları yakalar ([[StaticAssets]]).
+- Yeni sayfa eklenirken `@layout.Base(...)` closure deseni izlenir ve route [[WebServer]]'a eklenir.
+- Templ'in otomatik escape'i sayesinde dinamik metinler XSS'e karşı korunur; yine de `templ.Raw` kullanımından kaçınılmalıdır.
+- Sayfa başlığı her route'ta ayrı verilir (`"Anasayfa | " + name`, `"Sayfa Bulunamadı"`).

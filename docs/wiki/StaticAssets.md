@@ -1,24 +1,25 @@
 ---
 layer: delivery
-dependencies: [TemplViews, WebServer]
-security_risk: [directory-listing-enabled]
+dependencies: [TemplViews, DevTooling]
+security_risk: []
 tech_debt: []
-last_updated: 2026-08-22
+last_updated: 2026-11-02
 ---
 
 # StaticAssets
 
-**Özet:** `static/` dizini tarayıcıya gönderilen statik varlıkları barındırır: Tailwind CSS ile derlenen stil dosyası ve iki istemci JS kütüphanesi (HTMX ve Alpine.js). CSS, Tailwind v4 `@source` direktifleriyle `.templ` ve `.go` kaynaklarını tarayarak sınıfları on-demand üretir; JS dosyaları CDN'den indirilmiş, **versiyonlu dosya adlarıyla** saklanan minified kopyalardır.
+**Özet:** `static/` dizini tarayıcıya gönderilen varlıkları barındırır: Tailwind v4 ile derlenen stil dosyası ve sürüm numaralı, yerel HTMX/Alpine.js kopyaları. CSS, `input.css` içindeki `@source` direktifleriyle `.templ` ve `.go` dosyalarını tarayarak yalnızca kullanılan sınıfları üretir. Varlıkların HTTP üzerinden sunumu ve cache politikası [[AssetServer]] paketindedir.
 
-**Kütüphaneler:** Tailwind CSS v4, HTMX, Alpine.js.
+**Kütüphaneler:** Tailwind CSS v4 (`@tailwindcss/cli`), HTMX 4.0.1, Alpine.js 3.17.5, `hx-alpine-compat` 4.0.1.
 
-**Bağlantılar:** [[TemplViews]] · [[WebServer]] · [[DevTooling]] · [[Index]]
+**Bağlantılar:** [[TemplViews]] · [[AssetServer]] · [[WebServer]] · [[DevTooling]] · [[DockerDeployment]] · [[Index]]
 
 **Dosyalar:**
 - `static/css/input.css` — Tailwind girişi ve `@source` tarama direktifleri
-- `static/css/styles.css` — üretilen (derlenmiş) çıktı
-- `static/js/htmx_2.0.10.min.js` — HTMX 2.0.10 minified kopyası
-- `static/js/alpinejs_3.16.2.min.js` — Alpine.js 3.16.2 minified kopyası
+- `static/css/styles.css` — üretilen (minified) çıktı
+- `static/js/htmx_4.0.1.min.js` — HTMX 4.0.1 minified kopyası
+- `static/js/hx-alpine-compat_4.0.1.min.js` — HTMX ↔ Alpine uyumluluk katmanı
+- `static/js/alpinejs_3.17.5.min.js` — Alpine.js 3.17.5 minified kopyası
 
 ## Geniş açıklama
 
@@ -26,30 +27,43 @@ last_updated: 2026-08-22
 
 ```mermaid
 flowchart LR
-    Input["static/css/input.css"] -->|"npx tailwindcss"| Scan["@source taraması .templ + .go"]
-    Scan --> Build[Kullanılan sınıfların derlenmesi]
-    Build --> Output["static/css/styles.css (çıktı)"]
-    Output -->|"<link>"| Base["layout.Base head (TemplViews)"]
+    Input["static/css/input.css<br/>@import 'tailwindcss'"] --> CLI["npx tailwindcss"]
+    Src1["**/*.templ"] --> CLI
+    Src2["**/*.go"] --> CLI
+    CLI --> Out["static/css/styles.css<br/>(dev: normal, prod: --minify)"]
+    Out --> Base["layout.Base <link rel='stylesheet'>"]
+    Base --> Browser[Tarayıcı]
 ```
 
-- `input.css` satır 1'de `@import "tailwindcss";` ile framework'ü yükler.
-- `@source "../../**/*.templ"` ve `@source "../../**/*.go"` direktifleri, kök dizindeki template ve Go dosyalarını tarar; böylece yalnızca kodda gerçekten kullanılan utility sınıfları çıktıya dahil edilir (on-demand derleme).
-- `styles.css` üretilmiş dosyadır; `Makefile`'daki `build` hedefi `--minify` ile üretir (bkz. [[DevTooling]]).
+- `@source "../../**/*.templ"` ve `@source "../../**/*.go"` direktifleri, proje kökündeki template ve Go dosyalarını tarar; kullanılmayan utility sınıfları çıktıya girmez.
+- `styles.css` **üretilmiş** dosyadır; elle düzenlenmez. `make build` `--minify` ile üretir ([[DevTooling]]).
+- Çıktı başlığı `tailwindcss v4.3.3` damgası taşır.
 
 ### JS varlıkları
 
-- `static/js/htmx_2.0.10.min.js` → [[TemplViews]]'deki HTMX kartı için `hx-*` davranışlarını sağlar.
-- `static/js/alpinejs_3.16.2.min.js` → Alpine.js dosyası; `x-data`, `@click`, `x-show` direktiflerini çalıştırır.
-- Her ikisi `defer` ile `layout.Base` head bölümünden yüklenir; ayrı CDN çağrısı yoktur (offline geliştirme için yerel kopya).
-- **Versiyonlu adlandırma:** Dosya adları sürüm bilgisini taşır (`htmx_2.0.10`, `alpinejs_3.16.2`); sürüm yükseltmesi yeni bir dosyanın eklenip eskinin silinmesi ve [[TemplViews]]'deki `src` referansının güncellenmesiyle yapılır (eski `cdn.min.js`/`htmx.min.js` adları bu şekilde kaldırıldı). Cache-busting da bu sayede dosya adından çözülür.
+| Dosya | Görev | Yükleme |
+|---|---|---|
+| `htmx_4.0.1.min.js` | `hx-get`/`hx-target`/`hx-swap` davranışları | normal `<script>` |
+| `hx-alpine-compat_4.0.1.min.js` | HTMX ve Alpine'in aynı DOM üzerinde çakışmadan çalışması | normal `<script>` |
+| `alpinejs_3.17.5.min.js` | `x-data`, `@click`, `x-show` direktifleri | `defer` |
 
-### Servis
+- Tümü CDN'den indirilmiş **yerel** kopyalardır; runtime'da harici ağ çağrısı yoktur (offline geliştirme + supply-chain yüzeyi minimal).
+- Yükleme sırası [[TemplViews]] `layout.Base` içinde sabittir: önce HTMX, sonra compat katmanı, en son `defer` ile Alpine.
+- **Sürüm yükseltmesi:** Yeni sürüm yeni dosya adıyla eklenir, eski dosya silinir ve `base.templ` içindeki `src` güncellenir. Cache-busting dosya adından gelir; bu yüzden `js/` altındaki dosyalar [[AssetServer]] tarafından 1 yıl `immutable` cache'lenir.
 
-[[WebServer]] bu dizini `http.FileServer(http.Dir("./static"))` + `StripPrefix("/static/")` ile servis eder; tüm `href`/`src` referansları `/static/...` prefix'ini kullanır.
+### Servis ve cache
+
+[[WebServer]] `/static/*` yolunu [[AssetServer]]'a bağlar. Eski `http.FileServer(http.Dir("./static"))` yaklaşımının aksine:
+
+- Dizin listeleme kapalıdır (`/static/js/` → 404, içerik sızmaz).
+- Sürümlü JS `immutable`, sürümsüz CSS `must-revalidate` cache'lenir.
+- Hata yanıtları cache'lenmez.
+- Kök `STATIC_DIR` ile verilebilir; varsayılan `./static`'tir.
 
 ### Önemli noktalar
 
-- `input.css` **kaynak**, `styles.css` **derlenmiş ürün**dür; sınıf eklemek için `.templ` dosyalarına yazmak yeterlidir (Tailwind taraması otomatik).
-- Tailwind CLI sürümü `package.json`/`package-lock.json` ile sabitlenmiştir (reproducible install; bkz. [[DevTooling]]). Güncel derlemelerde çıktı başlığı `tailwindcss v4.3.3` olarak damgalanır.
-- Statik dosyalar `.air.toml` içinde `exclude_dir` listesindedir; yani hot-reload tetiklemezler (bkz. [[DevTooling]]).
-- Production build'de `static/` dizini `dist/static` altına kopyalanır ve `input.css` kopyadan çıkarılır (bkz. [[DevTooling]] → `make build`).
+- Sınıf eklemek için `.templ` dosyasına Tailwind utility yazmak yeterlidir; `@source` taraması otomatiktir.
+- Tailwind CLI sürümü `package.json` + `package-lock.json` ile sabittir ([[DevTooling]]).
+- `static/` `.air.toml` içinde `exclude_dir` listesindedir; statik değişiklikler hot-reload tetiklemez.
+- Production build'de `static/` içeriği `dist/static` altına kopyalanır ve `input.css` çıkarılır; [[DockerDeployment]] runtime imajına yalnızca derlenmiş çıktı girer.
+- Yeni bir JS dosyası eklenirse adında sürüm numarası bulunmalıdır; aksi halde [[AssetServer]]'ın yol öneki cache kuralı nedeniyle yanlışlıkla `immutable` cache'lenir.
