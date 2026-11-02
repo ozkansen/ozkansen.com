@@ -3,3 +3,9 @@
 /* Templ ve Go dosyalarını taraması için v4 kaynak tarama direktifleri */
 @source "../../**/*.templ";
 @source "../../**/*.go";
+
+/* Alpine.js defer ile yüklendiği için x-show/x-if içerikleri Alpine
+   çalışana kadar görünür kalır; x-cloak bu ilk boyama flash'ını engeller. */
+[x-cloak] {
+	display: none !important;
+}

@@ -1,5 +1,10 @@
 package layout
 
+import (
+	"strconv"
+	"time"
+)
+
 templ Base(title string) {
 	<!DOCTYPE html>
 	<html lang="tr">
@@ -8,9 +13,9 @@ templ Base(title string) {
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>{ title }</title>
 			<link rel="stylesheet" href="/static/css/styles.css"/>
-			<!-- HTMX ve Alpine.js CDN -->
-			<script src="/static/js/htmx_4.0.1.min.js"></script>
-			<script src="/static/js/hx-alpine-compat_4.0.1.min.js"></script>
+			<!-- Yerel HTMX + Alpine (sıra korunmalı: htmx → compat → Alpine) -->
+			<script src="/static/js/htmx_4.0.1.min.js" defer></script>
+			<script src="/static/js/hx-alpine-compat_4.0.1.min.js" defer></script>
 			<script src="/static/js/alpinejs_3.17.5.min.js" defer></script>
 		</head>
 		<body class="bg-slate-900 text-slate-100 antialiased min-h-screen flex flex-col">
@@ -26,7 +31,7 @@ templ Base(title string) {
 				{ children... }
 			</main>
 			<footer class="border-t border-slate-800 p-4 text-center text-slate-500 text-sm">
-				© 2026 Tüm hakları saklıdır.
+				© { strconv.Itoa(time.Now().Year()) } Tüm hakları saklıdır.
 			</footer>
 		</body>
 	</html>

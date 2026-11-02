@@ -36,6 +36,7 @@ flowchart LR
 ```
 
 - `@source "../../**/*.templ"` ve `@source "../../**/*.go"` direktifleri, proje kökündeki template ve Go dosyalarını tarar; kullanılmayan utility sınıfları çıktıya girmez.
+- `[x-cloak] { display: none !important; }` kuralı `input.css` içinde tanımlıdır; deferred Alpine yüklenirken `x-show`/`x-if` içeriklerinin ilk boyamada görünmesini engeller.
 - `styles.css` **üretilmiş** dosyadır; elle düzenlenmez. `make build` `--minify` ile üretir ([[DevTooling]]).
 - Çıktı başlığı `tailwindcss v4.3.3` damgası taşır.
 
@@ -43,12 +44,12 @@ flowchart LR
 
 | Dosya | Görev | Yükleme |
 |---|---|---|
-| `htmx_4.0.1.min.js` | `hx-get`/`hx-target`/`hx-swap` davranışları | normal `<script>` |
-| `hx-alpine-compat_4.0.1.min.js` | HTMX ve Alpine'in aynı DOM üzerinde çakışmadan çalışması | normal `<script>` |
+| `htmx_4.0.1.min.js` | `hx-get`/`hx-target`/`hx-swap` davranışları | `defer` |
+| `hx-alpine-compat_4.0.1.min.js` | HTMX ve Alpine'in aynı DOM üzerinde çakışmadan çalışması | `defer` |
 | `alpinejs_3.17.5.min.js` | `x-data`, `@click`, `x-show` direktifleri | `defer` |
 
 - Tümü CDN'den indirilmiş **yerel** kopyalardır; runtime'da harici ağ çağrısı yoktur (offline geliştirme + supply-chain yüzeyi minimal).
-- Yükleme sırası [[TemplViews]] `layout.Base` içinde sabittir: önce HTMX, sonra compat katmanı, en son `defer` ile Alpine.
+- Üç script de `defer` ile yüklenir; `defer` belge sırasını koruduğu için bağımlılık sırası `htmx → compat → Alpine` olarak kalır. Compat açılışta `htmx.registerExtension` çağırdığından htmx'ten sonra, Alpine ise resmî kural gereği compat'tan sonra gelmelidir.
 - **Sürüm yükseltmesi:** Yeni sürüm yeni dosya adıyla eklenir, eski dosya silinir ve `base.templ` içindeki `src` güncellenir. Cache-busting dosya adından gelir; bu yüzden `js/` altındaki dosyalar [[AssetServer]] tarafından 1 yıl `immutable` cache'lenir.
 
 ### Servis ve cache

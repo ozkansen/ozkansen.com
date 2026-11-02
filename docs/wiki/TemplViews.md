@@ -49,13 +49,13 @@ flowchart TD
 - `Base(title string)` tek parametre alır ve `<title>` etiketini besler.
 - İçeriği `<main>` içindeki `children...` slot'una basar; sayfalar ortak iskeleti yeniden yazmaz.
 - Header'da yalnızca `/` (Anasayfa) bağlantısı vardır; eski `/projects` bağlantısı kaldırılmıştır (route'u da yoktu).
-- Statik bağımlılıklar `defer` stratejisiyle yüklenir: HTMX ve compat normal script, Alpine `defer` ([[StaticAssets]]).
+- Statik bağımlılıklar üçü de `defer` ile yüklenir; belge sırası `htmx → hx-alpine-compat → Alpine` olarak korunur ([[StaticAssets]]).
 - Dil `lang="tr"`, içerik tamamen Türkçe; footer sabittir.
 
 ### pages.Home
 
 - `Home(name string)` hero bölümünde gösterilen adı alır; [[WebServer]] `"Özkan"` sabitiyle çağırır.
-- **Alpine.js örneği:** `x-data="{ open: false }"` tarayıcı içi durum; `@click` toggle, `x-show` + `x-transition` görünürlük. Sunucuya istek gitmez.
+- **Alpine.js örneği:** `x-data="{ open: false }"` tarayıcı içi durum; `@click` toggle, `x-show` + `x-transition` görünürlük. Sunucuya istek gitmez. `x-show` elemanında `x-cloak` vardır ve buton metni Alpine gelmeden önce fallback olarak "Detay Göster" gösterir; böylece deferred Alpine yüklenirken içerik flash'ı oluşmaz ([[StaticAssets]]'teki `[x-cloak]` kuralı).
 - **HTMX örneği:** `hx-get="/api/status"`, `hx-target="#status-box"`, `hx-swap="outerHTML"` ile yalnızca fragment çekilir; tam sayfa yenilenmez. Fragment sabit olduğu için XSS yüzeyi yoktur ([[HTTPUtil]]).
 - Alpine değerlendirmesi `new Function()` kullandığı için CSP'de `'unsafe-eval'` gerekir ([[SecureHeaders]]).
 

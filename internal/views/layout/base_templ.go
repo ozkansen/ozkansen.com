@@ -9,6 +9,11 @@ package layout
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import (
+	"strconv"
+	"time"
+)
+
 func Base(title string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -34,13 +39,13 @@ func Base(title string) templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout/base.templ`, Line: 9, Col: 17}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout/base.templ`, Line: 14, Col: 17}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><!-- HTMX ve Alpine.js CDN --><script src=\"/static/js/htmx_4.0.1.min.js\"></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\"></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script></head><body class=\"bg-slate-900 text-slate-100 antialiased min-h-screen flex flex-col\"><header class=\"border-b border-slate-800 p-4\"><div class=\"max-w-4xl mx-auto flex justify-between items-center\"><a href=\"/\" class=\"font-bold text-xl text-indigo-400\">Personal Space</a><nav class=\"space-x-4 text-sm font-medium\"><a href=\"/\" class=\"hover:text-indigo-400 transition\">Anasayfa</a></nav></div></header><main class=\"flex-1 max-w-4xl w-full mx-auto p-4 py-8\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><!-- Yerel HTMX + Alpine (sıra korunmalı: htmx → compat → Alpine) --><script src=\"/static/js/htmx_4.0.1.min.js\" defer></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\" defer></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script></head><body class=\"bg-slate-900 text-slate-100 antialiased min-h-screen flex flex-col\"><header class=\"border-b border-slate-800 p-4\"><div class=\"max-w-4xl mx-auto flex justify-between items-center\"><a href=\"/\" class=\"font-bold text-xl text-indigo-400\">Personal Space</a><nav class=\"space-x-4 text-sm font-medium\"><a href=\"/\" class=\"hover:text-indigo-400 transition\">Anasayfa</a></nav></div></header><main class=\"flex-1 max-w-4xl w-full mx-auto p-4 py-8\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -48,7 +53,20 @@ func Base(title string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</main><footer class=\"border-t border-slate-800 p-4 text-center text-slate-500 text-sm\">© 2026 Tüm hakları saklıdır.</footer></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</main><footer class=\"border-t border-slate-800 p-4 text-center text-slate-500 text-sm\">© ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var3 string
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(time.Now().Year()))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout/base.templ`, Line: 34, Col: 40}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " Tüm hakları saklıdır.</footer></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

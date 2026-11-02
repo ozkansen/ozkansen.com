@@ -18,13 +18,14 @@ templ Home(name string) {
 				<div class="flex items-center justify-between">
 					<span class="font-semibold text-sm text-slate-300">Alpine.js İstemci Durumu</span>
 					<button
+						type="button"
 						@click="open = !open"
 						class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-md text-xs font-semibold transition"
 					>
-						<span x-text="open ? 'Gizle' : 'Detay Göster'"></span>
+						<span x-text="open ? 'Gizle' : 'Detay Göster'">Detay Göster</span>
 					</button>
 				</div>
-				<div x-show="open" x-transition class="p-4 bg-slate-900 rounded-lg text-slate-400 text-sm border border-slate-800">
+				<div x-show="open" x-transition x-cloak class="p-4 bg-slate-900 rounded-lg text-slate-400 text-sm border border-slate-800">
 					Bu kutu sunucuya hiç istek atmadan, tamamen tarayıcıda Alpine.js `x-data` durumu ile yönetilir.
 				</div>
 			</div>
@@ -35,6 +36,7 @@ templ Home(name string) {
 					<p class="text-xs text-slate-400">Butona basıldığında sunucu tam bir sayfa değil, sadece ilgili HTML parçasını döner.</p>
 				</div>
 				<button
+					type="button"
 					hx-get="/api/status"
 					hx-target="#status-box"
 					hx-swap="outerHTML"
