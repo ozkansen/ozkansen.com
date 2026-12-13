@@ -1,0 +1,15 @@
+.git
+.gitignore
+.air.toml
+.golangci.yml
+.env
+.env.*
+node_modules
+dist
+uploads
+backups
+design-system
+docs
+pnpm-lock.yaml
+pnpm-workspace.yaml
+*.log

@@ -45,6 +45,8 @@ FROM debian:trixie-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
+    curl \
+    tar \
     tzdata \
     && rm -rf /var/lib/apt/lists/*
 
@@ -57,7 +59,10 @@ COPY --from=stage-3 /app/dist/static ./static
 # Ayrıca STATIC_DIR, çalışma dizinine bağımlılığı tamamen kesmek için açıkça
 # verilir (yine de varsayılan /app/static ile aynıdır).
 ENV APP_ENV=production \
-    STATIC_DIR=/app/static
+    STATIC_DIR=/app/static \
+    UPLOAD_DIR=/app/uploads
+
+RUN mkdir -p /app/uploads && chown -R 1000:1000 /app/uploads
 
 USER 1000:1000
 

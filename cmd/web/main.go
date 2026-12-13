@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"ozkansen.com/internal/feeds"
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/httputil"
+	"ozkansen.com/internal/i18n"
 	"ozkansen.com/internal/media"
 	"ozkansen.com/internal/middleware"
 	"ozkansen.com/internal/views/pages"
@@ -69,12 +71,15 @@ func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, ad
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
 	r.Get("/", homePageHandler(logger, homePage))
 	r.Get("/api/status", apiStatusHandler)
+	r.Get("/healthz", healthzHandler(content))
 	r.Get("/hakkimda", aboutPageHandler(logger, homePage))
 	r.Get("/rss.xml", rssHandler(logger, content, siteURL))
 	r.Get("/sitemap.xml", sitemapHandler(logger, content, siteURL))
 	r.Get("/robots.txt", robotsHandler(siteURL))
 	r.Get("/llms.txt", llmsHandler(logger, homePage, siteURL))
 	if content != nil {
+		r.Get("/projeler", projectIndexHandler(logger, content, siteURL))
+		r.Get("/yazilar", writingIndexHandler(logger, content, siteURL))
 		r.Get("/projeler/{slug}", projectPageHandler(logger, content, siteURL))
 		r.Get("/yazilar/{slug}", postPageHandler(logger, content, siteURL))
 	}
@@ -84,7 +89,7 @@ func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, ad
 	if adminApp != nil {
 		adminApp.Mount(r)
 	}
-	r.NotFound(templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP)
+	r.NotFound(notFoundHandler(logger, content))
 
 	return r, nil
 }
@@ -101,10 +106,119 @@ func homePageHandler(logger *slog.Logger, provider homeProvider) http.HandlerFun
 	}
 }
 
+func notFoundHandler(_ *slog.Logger, store *home.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if redirectIfExists(w, r, store) {
+			return
+		}
+		templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP(w, r)
+	}
+}
+
+func redirectIfExists(w http.ResponseWriter, r *http.Request, store *home.Store) bool {
+	if store == nil {
+		return false
+	}
+	to, err := store.LookupRedirect(r.Context(), r.URL.Path)
+	if errors.Is(err, home.ErrNotFound) {
+		return false
+	}
+	if err != nil {
+		return false
+	}
+	http.Redirect(w, r, to, http.StatusMovedPermanently)
+	return true
+}
+
+func healthzHandler(store *home.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if store != nil {
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+			defer cancel()
+			if err := store.Ping(ctx); err != nil {
+				http.Error(w, "db unavailable", http.StatusServiceUnavailable)
+				return
+			}
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte("ok\n"))
+	}
+}
+
+func writingIndexHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		const limit = 10
+		page := parsePage(r)
+		posts, total, err := store.PublishedPosts(r.Context(), limit, (page-1)*limit)
+		if err != nil {
+			logger.Error("Yazı listesi yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		totalPages := pageCount(total, limit)
+		if page > totalPages {
+			page = totalPages
+			posts, _, err = store.PublishedPosts(r.Context(), limit, (page-1)*limit)
+			if err != nil {
+				logger.Error("Yazı listesi yüklenemedi", slog.String("error", err.Error()))
+				http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+				return
+			}
+		}
+		site, _ := store.SiteMeta(r.Context())
+		meta := pages.WritingIndexMeta(page, site, siteURL)
+		templ.Handler(pages.WritingIndex(pages.WritingItems(posts, i18n.TR), page, totalPages, total, meta)).ServeHTTP(w, r)
+	}
+}
+
+func projectIndexHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		const limit = 9
+		page := parsePage(r)
+		projects, total, err := store.PublishedProjects(r.Context(), limit, (page-1)*limit)
+		if err != nil {
+			logger.Error("İş listesi yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		totalPages := pageCount(total, limit)
+		if page > totalPages {
+			page = totalPages
+			projects, _, err = store.PublishedProjects(r.Context(), limit, (page-1)*limit)
+			if err != nil {
+				logger.Error("İş listesi yüklenemedi", slog.String("error", err.Error()))
+				http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+				return
+			}
+		}
+		site, _ := store.SiteMeta(r.Context())
+		meta := pages.ProjectIndexMeta(page, site, siteURL)
+		templ.Handler(pages.ProjectIndex(pages.ProjectItems(projects, i18n.TR), page, totalPages, total, meta)).ServeHTTP(w, r)
+	}
+}
+
+func parsePage(r *http.Request) int {
+	page, err := strconv.Atoi(r.URL.Query().Get("sayfa"))
+	if err != nil || page < 1 {
+		return 1
+	}
+	return page
+}
+
+func pageCount(total, limit int) int {
+	if total == 0 {
+		return 1
+	}
+	return (total + limit - 1) / limit
+}
+
 func projectPageHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		project, err := store.ProjectBySlug(r.Context(), chi.URLParam(r, "slug"))
 		if errors.Is(err, home.ErrNotFound) {
+			if redirectIfExists(w, r, store) {
+				return
+			}
 			templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP(w, r)
 			return
 		}
@@ -122,6 +236,9 @@ func postPageHandler(logger *slog.Logger, store *home.Store, siteURL string) htt
 	return func(w http.ResponseWriter, r *http.Request) {
 		post, err := store.PostBySlug(r.Context(), chi.URLParam(r, "slug"))
 		if errors.Is(err, home.ErrNotFound) {
+			if redirectIfExists(w, r, store) {
+				return
+			}
 			templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP(w, r)
 			return
 		}
@@ -210,7 +327,11 @@ func rssHandler(logger *slog.Logger, store *home.Store, siteURL string) http.Han
 
 func sitemapHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		items := append(sampleSitemapItems(), home.SitemapItem{Path: "/hakkimda"})
+		items := append(sampleSitemapItems(),
+			home.SitemapItem{Path: "/hakkimda"},
+			home.SitemapItem{Path: "/yazilar"},
+			home.SitemapItem{Path: "/projeler"},
+		)
 		if store != nil {
 			loaded, err := store.SitemapItems(r.Context())
 			if err != nil {
@@ -218,7 +339,11 @@ func sitemapHandler(logger *slog.Logger, store *home.Store, siteURL string) http
 				http.Error(w, "Sitemap üretilemedi", http.StatusInternalServerError)
 				return
 			}
-			items = append(loaded, home.SitemapItem{Path: "/hakkimda"})
+			items = append(loaded,
+				home.SitemapItem{Path: "/hakkimda"},
+				home.SitemapItem{Path: "/yazilar"},
+				home.SitemapItem{Path: "/projeler"},
+			)
 		}
 
 		body, err := feeds.Sitemap(siteURL, items)

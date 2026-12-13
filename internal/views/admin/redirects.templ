@@ -1,0 +1,53 @@
+package admin
+
+import (
+	"strconv"
+
+	"ozkansen.com/internal/home"
+)
+
+templ RedirectsPage(userEmail, csrfToken string, items []home.Redirect, errorMessage string) {
+	@Base("Yönlendirmeler", "redirects", userEmail, csrfToken) {
+		<header class="max-w-[760px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">Yönlendirmeler</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Slug değişikliklerinde eski URL’ler otomatik olarak 301 ile yeni adrese bağlanır. Buradan zincirleri temizleyebilirsin.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[760px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+
+		<div class="mt-8 max-w-[900px] overflow-x-auto">
+			<table class="w-full min-w-[600px] border-collapse text-left text-sm">
+				<thead>
+					<tr class="border-b border-rule text-[11px] uppercase tracking-[0.12em] text-muted">
+						<th class="py-2 pr-4 font-medium">Eski yol</th>
+						<th class="py-2 pr-4 font-medium">Yeni yol</th>
+						<th class="py-2 font-medium">Sil</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, item := range items {
+						<tr class="border-b border-rule align-top">
+							<td class="py-3 pr-4 font-mono text-xs">{ item.FromPath }</td>
+							<td class="py-3 pr-4 font-mono text-xs text-muted">{ item.ToPath }</td>
+							<td class="py-3">
+								<form method="post" action={ "/admin/yonlendirmeler/" + item.ID + "/sil" } x-data="" @submit="if (!confirm('Bu yönlendirme silinsin mi?')) $event.preventDefault()">
+									<input type="hidden" name="_csrf" value={ csrfToken }/>
+									<button type="submit" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-danger hover:border-danger">Sil</button>
+								</form>
+							</td>
+						</tr>
+					}
+					if len(items) == 0 {
+						<tr>
+							<td class="py-4 text-muted" colspan="3">Henüz yönlendirme yok; bir slug değiştirdiğinde burada görünür.</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			<p class="mt-4 text-[11px] uppercase tracking-[0.14em] text-muted">{ strconv.Itoa(len(items)) } kayıt</p>
+		</div>
+	}
+}

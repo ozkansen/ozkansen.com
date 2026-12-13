@@ -1,0 +1,65 @@
+package ui
+
+import "strconv"
+
+templ Pagination(page, totalPages int, basePath string) {
+	if totalPages > 1 {
+		<nav class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4 text-xs" aria-label="Sayfalama">
+			<div>
+				if page > 1 {
+					<a class="border-b border-transparent text-accent hover:border-accent" href={ pageURL(basePath, page-1) }>← Önceki</a>
+				} else {
+					<span class="text-muted">← Önceki</span>
+				}
+			</div>
+			<div class="flex flex-wrap items-center gap-2">
+				for _, number := range pageNumbers(page, totalPages) {
+					if number == page {
+						<span class="border border-accent px-2 py-1 text-accent" aria-current="page">{ strconv.Itoa(number) }</span>
+					} else {
+						<a class="border border-rule px-2 py-1 text-muted hover:border-accent hover:text-accent" href={ pageURL(basePath, number) }>{ strconv.Itoa(number) }</a>
+					}
+				}
+			</div>
+			<div>
+				if page < totalPages {
+					<a class="border-b border-transparent text-accent hover:border-accent" href={ pageURL(basePath, page+1) }>Sonraki →</a>
+				} else {
+					<span class="text-muted">Sonraki →</span>
+				}
+			</div>
+		</nav>
+	}
+}
+
+func pageURL(basePath string, page int) string {
+	if page <= 1 {
+		return basePath
+	}
+	return basePath + "?sayfa=" + strconv.Itoa(page)
+}
+
+func pageNumbers(page, total int) []int {
+	if total <= 7 {
+		result := make([]int, 0, total)
+		for i := 1; i <= total; i++ {
+			result = append(result, i)
+		}
+		return result
+	}
+
+	start := page - 2
+	if start < 1 {
+		start = 1
+	}
+	end := start + 4
+	if end > total {
+		end = total
+		start = end - 4
+	}
+	result := make([]int, 0, 5)
+	for i := start; i <= end; i++ {
+		result = append(result, i)
+	}
+	return result
+}

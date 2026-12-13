@@ -1,4 +1,4 @@
-.PHONY: dev templ tailwind air build lint lint-fix fmt
+.PHONY: dev templ tailwind air build lint lint-fix fmt backup
 
 install:
 	npm install -D tailwindcss @tailwindcss/cli
@@ -42,3 +42,11 @@ lint:
 # Önce formatlar, ardından golangci-lint ile otomatik düzeltilebilen hataları düzeltir
 lint-fix: fmt
 	golangci-lint run --fix ./...
+
+# Çalışan compose servislerinden DB + uploads yedeği alır.
+backup:
+	mkdir -p backups
+	ts=$$(date +%Y%m%d-%H%M%S); \
+	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' | gzip > backups/db-$$ts.sql.gz; \
+	docker compose exec -T app tar czf - -C /app/uploads . > backups/uploads-$$ts.tar.gz; \
+	echo "backups/db-$$ts.sql.gz"; echo "backups/uploads-$$ts.tar.gz"

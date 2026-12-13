@@ -38,6 +38,7 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/admin/ana-sayfa`: kapak, şu an, hakkımda, deneyim ve iletişim metinleri; proje sırası/öne çıkarma/yayın ve yazı yayın durumu.
 - `/admin/projeler` ve `/admin/yazilar`: tam CRUD; Markdown içerik, slug, özet, sıra, durum. Yazı editöründe htmx canlı Markdown önizleme.
 - `/admin/medya`: görsel yükleme, alt metin, kütüphane, Markdown kopyalama ve silme. Editörlerdeki “Görsel ekle” panelinden imlecin olduğu yere Markdown eklenir.
+- `/admin/yonlendirmeler`: slug değişimlerinde oluşan 301 kayıtlarını görüntüleme/silme.
 - `/admin/hesap`: şifre değiştirme; diğer oturumlar `session_epoch` ile düşer.
 - Kaydetmeler htmx ile yerinde; formda kaydedilmemiş değişiklik uyarısı Alpine ile.
 - Üretimde `__Host-session`, `Secure` ve `HttpOnly` çerez; `COOKIE_SECURE=true`.
@@ -57,10 +58,13 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/` kapak + devam sayfası.
 - `/projeler/{slug}` ve `/yazilar/{slug}`: Markdown detay sayfaları, 404 fallback.
 - `/hakkimda`: panelden düzenlenen Markdown biyografi.
+- `/yazilar`: sayfalı yazı listesi.
+- `/projeler`: sayfalı iş listesi.
 - `/rss.xml`: son 20 yayın.
 - `/sitemap.xml`: ana sayfa + hakkımda + yayınlanan proje/yazılar.
 - `/robots.txt`: admin kapalı, sitemap işaretli.
 - `/llms.txt`: AI ajanları için özet + bağlantı listesi.
+- `/healthz`: DB ping (readiness).
 - `SITE_URL` mutlak bağlantılar için kullanılır (üretimde `https://ozkansen.com`).
 
 ## Diller
@@ -87,6 +91,19 @@ make lint       # golangci-lint
 go test ./...   # testler
 ```
 
+## Production
+
+```bash
+cp .env.example .env   # POSTGRES_PASSWORD, SITE_URL, COOKIE_SECURE, ADMIN_* güncelle
+docker compose up -d --build
+```
+
+- `app` + `db` aynı compose’da; migration’lar boot’ta uygulanır.
+- `uploads` adlı named volume medya dosyalarını taşır.
+- TLS ters proxy’de sonlanıyorsa `SITE_URL=https://...` ve `COOKIE_SECURE=true` kullan.
+- Yedek: `make backup` → `backups/db-*.sql.gz` + `backups/uploads-*.tar.gz`.
+- `GET /healthz` DB erişimini kontrol eder.
+
 ## Tasarım sistemi
 
 `design-system/` altında token'lar, bileşenler ve ekran şartnameleri var. Ana sayfa uygulaması `design-system/screens/home.md` ile eşleşir.
@@ -94,5 +111,5 @@ go test ./...   # testler
 ## Notlar
 
 - Fontlar (Newsreader + Inter, Türkçe latin-ext) `static/fonts` altında subset WOFF olarak self-hosted.
-- Public sayfada htmx yüklenmez; Alpine yalnızca e-posta kopyalama için kullanılır.
-- `/projeler/{slug}`, `/yazilar/{slug}`, `/hakkimda`, `/rss.xml` sonraki fazda.
+- Public sayfada htmx yüklenmez; Alpine yalnızca e-posta kopyalama için kullanılır. Görsel inceleme `static/js/lightbox.js` ile çalışır.
+- Markdown görselleri `/uploads` altında; harici görsel URL’leri CSP nedeniyle engellenir.

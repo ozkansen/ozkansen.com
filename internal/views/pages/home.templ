@@ -48,7 +48,7 @@ templ Home(v HomeView) {
 					}
 				</section>
 				<section id="yazilar" class="mt-9 md:mt-auto" aria-labelledby="posts-label">
-					@ui.SectionLabel("posts-label", "Yazılar", "", "#tum-yazilar", "Tümü")
+					@ui.SectionLabel("posts-label", "Yazılar", "", "/yazilar", "Tümü")
 					for _, item := range v.CoverPosts {
 						@ui.PostRow(item)
 					}
@@ -62,7 +62,7 @@ templ Home(v HomeView) {
 					<span>{ v.ContinuationFolioRight }</span>
 				</div>
 				<section aria-labelledby="ledger-label">
-					@ui.SectionLabel("ledger-label", "Tüm işler", fmt.Sprintf("%02d", len(v.Works)), "", "")
+					@ui.SectionLabel("ledger-label", "Tüm işler", "", "/projeler", "Tümü")
 					<div>
 						for _, item := range v.Works {
 							@ui.WorkLedgerRow(item)
@@ -71,7 +71,7 @@ templ Home(v HomeView) {
 				</section>
 				<div class="mt-[clamp(3rem,6vh,4.5rem)] grid grid-cols-1 gap-y-10 md:grid-cols-[7fr_5fr] md:gap-x-[clamp(2rem,5vw,4.5rem)]">
 					<section id="tum-yazilar" aria-labelledby="writing-label">
-						@ui.SectionLabel("writing-label", "Yazılar", fmt.Sprintf("%02d", len(v.Posts)), "", "")
+						@ui.SectionLabel("writing-label", "Yazılar", "", "/yazilar", "Tümü")
 						for _, item := range v.Posts {
 							@ui.PostRow(item)
 						}

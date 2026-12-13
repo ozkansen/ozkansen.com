@@ -1,0 +1,37 @@
+package pages
+
+import (
+	"strconv"
+
+	"ozkansen.com/internal/views/layout"
+	"ozkansen.com/internal/views/ui"
+)
+
+templ ProjectIndex(projects []ui.WorkItem, page, totalPages, total int, meta layout.Meta) {
+	@layout.Base(meta) {
+		<article class="shell py-[clamp(2rem,6vh,4.5rem)]">
+			<a class="text-[11px] uppercase tracking-[0.08em] text-accent hover:underline" href="/">← Dosya</a>
+
+			<header class="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-6">
+				<div class="max-w-[760px]">
+					<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İşler</p>
+					<h1 class="mt-2 font-display text-[clamp(2.75rem,5.5vw,4.5rem)] leading-[0.98] tracking-[-0.03em]">İşler</h1>
+					<p class="mt-3 max-w-[62ch] text-pretty text-[15px] leading-relaxed text-muted">Seçili backend, kimlik doğrulama ve altyapı işleri.</p>
+				</div>
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ strconv.Itoa(total) } iş</span>
+			</header>
+
+			if len(projects) == 0 {
+				<p class="mt-8 text-sm text-muted">Henüz iş yok.</p>
+			} else {
+				<div class="mt-2">
+					for _, project := range projects {
+						@ui.WorkLedgerRow(project)
+					}
+				</div>
+			}
+
+			@ui.Pagination(page, totalPages, "/projeler")
+		</article>
+	}
+}

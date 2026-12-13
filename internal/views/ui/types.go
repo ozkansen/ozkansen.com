@@ -24,6 +24,7 @@ type WorkItem struct {
 // PostItem, yazı listesi satırıdır. DateISO <time datetime> için kullanılır.
 type PostItem struct {
 	Title     string
+	Excerpt   string
 	DateLabel string
 	DateISO   string
 	Href      string

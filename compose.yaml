@@ -2,18 +2,45 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ozkansen
-      POSTGRES_PASSWORD: ozkansen
-      POSTGRES_DB: ozkansen
+      POSTGRES_USER: ${POSTGRES_USER:-ozkansen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ozkansen}
+      POSTGRES_DB: ${POSTGRES_DB:-ozkansen}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ozkansen -d ozkansen"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:-ozkansen}:${POSTGRES_PASSWORD:-ozkansen}@db:5432/${POSTGRES_DB:-ozkansen}?sslmode=disable
+      STATIC_DIR: /app/static
+      UPLOAD_DIR: /app/uploads
+      RUN_MIGRATIONS: "true"
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   pgdata:
+  uploads:

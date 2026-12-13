@@ -80,6 +80,20 @@ func HomePath(locale Locale) string {
 	return "/"
 }
 
+func ProjectIndexPath(locale Locale) string {
+	if locale == EN {
+		return "/en/work"
+	}
+	return "/projeler"
+}
+
+func WritingIndexPath(locale Locale) string {
+	if locale == EN {
+		return "/en/writing"
+	}
+	return "/yazilar"
+}
+
 func ProjectPath(locale Locale, slug string) string {
 	if locale == EN {
 		return "/en/work/" + slug

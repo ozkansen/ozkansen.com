@@ -138,6 +138,15 @@ func TestRouterServesAboutAndSEO(t *testing.T) {
 	}
 }
 
+func TestRouterServesHealthz(t *testing.T) {
+	r, _ := newTestRouter(t)
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/healthz", http.NoBody))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "ok") {
+		t.Errorf("healthz = %d %q", rec.Code, rec.Body.String())
+	}
+}
+
 func TestRouterServesFeeds(t *testing.T) {
 	r, _ := newTestRouter(t)
 

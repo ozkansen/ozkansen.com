@@ -295,3 +295,6 @@ dist
 # End of https://www.toptal.com/developers/gitignore/api/go,linux,jetbrains+all,visualstudiocode,node
 # Uploaded media
 /uploads/
+
+# Local backups
+/backups/

@@ -74,8 +74,14 @@ func (a *App) projectUpdate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Oturum doğrulanamadı", http.StatusForbidden)
 		return
 	}
+	id := chi.URLParam(r, "id")
+	old, oldErr := a.home.ProjectByID(r.Context(), id)
+	if oldErr != nil {
+		a.serverError(w, r, oldErr)
+		return
+	}
 	project, err := parseProjectForm(r)
-	project.ID = chi.URLParam(r, "id")
+	project.ID = id
 	if err == nil {
 		err = a.home.UpdateProject(r.Context(), project)
 	}
@@ -85,6 +91,11 @@ func (a *App) projectUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 		a.renderProjectFormError(w, r, project, false, err)
 		return
+	}
+	if old.Slug != project.Slug {
+		if err := a.home.CreateRedirect(r.Context(), "/projeler/"+old.Slug, "/projeler/"+project.Slug); err != nil {
+			a.logger.Warn("proje redirect yazılamadı", slog.String("error", err.Error()))
+		}
 	}
 	http.Redirect(w, r, "/admin/projeler?kaydedildi=1", http.StatusSeeOther)
 }
@@ -169,8 +180,14 @@ func (a *App) postUpdate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Oturum doğrulanamadı", http.StatusForbidden)
 		return
 	}
+	id := chi.URLParam(r, "id")
+	old, oldErr := a.home.PostByID(r.Context(), id)
+	if oldErr != nil {
+		a.serverError(w, r, oldErr)
+		return
+	}
 	post, err := parsePostForm(r)
-	post.ID = chi.URLParam(r, "id")
+	post.ID = id
 	if err == nil {
 		err = a.home.UpdatePost(r.Context(), post)
 	}
@@ -180,6 +197,11 @@ func (a *App) postUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 		a.renderPostFormError(w, r, post, false, err)
 		return
+	}
+	if old.Slug != post.Slug {
+		if err := a.home.CreateRedirect(r.Context(), "/yazilar/"+old.Slug, "/yazilar/"+post.Slug); err != nil {
+			a.logger.Warn("yazı redirect yazılamadı", slog.String("error", err.Error()))
+		}
 	}
 	http.Redirect(w, r, "/admin/yazilar?kaydedildi=1", http.StatusSeeOther)
 }

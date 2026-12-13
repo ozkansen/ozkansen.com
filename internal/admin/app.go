@@ -82,6 +82,9 @@ func (a *App) Mount(r chi.Router) {
 			r.Post("/medya", a.mediaUpload)
 			r.Post("/medya/{id}/sil", a.mediaDelete)
 
+			r.Get("/yonlendirmeler", a.redirectList)
+			r.Post("/yonlendirmeler/{id}/sil", a.redirectDelete)
+
 			r.Post("/hesap", a.updatePassword)
 
 			r.Post("/cikis", a.logout)
