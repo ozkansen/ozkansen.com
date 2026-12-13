@@ -17,6 +17,7 @@ import (
 
 	"ozkansen.com/internal/auth"
 	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/media"
 	adminviews "ozkansen.com/internal/views/admin"
 )
 
@@ -26,10 +27,11 @@ type App struct {
 	sessions *scs.SessionManager
 	users    *auth.Store
 	home     *home.Store
+	media    *media.Store
 	limiter  *auth.Limiter
 }
 
-func New(logger *slog.Logger, sessions *scs.SessionManager, users *auth.Store, content *home.Store) *App {
+func New(logger *slog.Logger, sessions *scs.SessionManager, users *auth.Store, content *home.Store, mediaStore *media.Store) *App {
 	sessions.ErrorFunc = func(w http.ResponseWriter, r *http.Request, err error) {
 		logger.Error("oturum hatası", slog.String("error", err.Error()))
 		http.Error(w, "Oturum yüklenemedi", http.StatusInternalServerError)
@@ -39,6 +41,7 @@ func New(logger *slog.Logger, sessions *scs.SessionManager, users *auth.Store, c
 		sessions: sessions,
 		users:    users,
 		home:     content,
+		media:    mediaStore,
 		limiter:  auth.NewLimiter(5, 15*time.Minute),
 	}
 }
@@ -75,6 +78,10 @@ func (a *App) Mount(r chi.Router) {
 			r.Post("/onizleme", a.previewMarkdown)
 
 			r.Get("/hesap", a.account)
+			r.Get("/medya", a.mediaPage)
+			r.Post("/medya", a.mediaUpload)
+			r.Post("/medya/{id}/sil", a.mediaDelete)
+
 			r.Post("/hesap", a.updatePassword)
 
 			r.Post("/cikis", a.logout)

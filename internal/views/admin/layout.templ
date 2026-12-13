@@ -15,6 +15,7 @@ templ Base(title, active, userEmail, csrfToken string) {
 			<script src="/static/js/htmx_4.0.1.min.js" defer></script>
 			<script src="/static/js/hx-alpine-compat_4.0.1.min.js" defer></script>
 			<script src="/static/js/alpinejs_3.17.5.min.js" defer></script>
+			<script src="/static/js/admin.js" defer></script>
 		</head>
 		<body class="min-h-svh bg-canvas font-sans text-ink antialiased">
 			<a class="skip-link" href="#admin-main">İçeriğe geç</a>
@@ -41,6 +42,7 @@ templ Base(title, active, userEmail, csrfToken string) {
 						<a class={ navClass(active == "home") } href="/admin/ana-sayfa">Ana Sayfa</a>
 						<a class={ navClass(active == "posts") } href="/admin/yazilar">Yazılar</a>
 						<a class={ navClass(active == "projects") } href="/admin/projeler">Projeler</a>
+						<a class={ navClass(active == "media") } href="/admin/medya">Medya</a>
 						<a class={ navClass(active == "account") } href="/admin/hesap">Hesap</a>
 						<a class="mt-2 border-b border-transparent py-1 text-accent hover:border-accent" href="/" target="_blank" rel="noopener">Siteyi gör ↗</a>
 					</nav>

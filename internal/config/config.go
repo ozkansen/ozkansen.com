@@ -17,6 +17,7 @@ type Config struct {
 	AdminPassword string
 	CookieSecure  bool
 	SiteURL       string
+	UploadDir     string
 }
 
 func (c Config) IsProduction() bool {
@@ -35,6 +36,7 @@ func Load() (Config, error) {
 		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
 		CookieSecure:  getenv("APP_ENV", "development") == "production",
 		SiteURL:       getenv("SITE_URL", "http://localhost:8080"),
+		UploadDir:     getenv("UPLOAD_DIR", "./uploads"),
 	}
 
 	if raw := os.Getenv("RUN_MIGRATIONS"); raw != "" {

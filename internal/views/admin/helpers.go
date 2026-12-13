@@ -1,6 +1,10 @@
 package admin
 
-import "ozkansen.com/internal/home"
+import (
+	"strconv"
+
+	"ozkansen.com/internal/home"
+)
 
 func projectFormAction(project home.Project, isNew bool) string {
 	if isNew {
@@ -28,6 +32,10 @@ func postFormTitle(isNew bool) string {
 		return "Yeni yazı"
 	}
 	return "Yazıyı düzenle"
+}
+
+func copyMarkdownExpr(markdown string) string {
+	return "navigator.clipboard.writeText(" + strconv.Quote(markdown) + ").then(() => { copied = true; setTimeout(() => copied = false, 1800) }).catch(() => { copied = false })"
 }
 
 func navClass(active bool) string {

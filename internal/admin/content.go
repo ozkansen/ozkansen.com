@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -12,6 +13,7 @@ import (
 
 	"ozkansen.com/internal/auth"
 	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/media"
 	adminviews "ozkansen.com/internal/views/admin"
 )
 
@@ -30,7 +32,7 @@ func (a *App) projectList(w http.ResponseWriter, r *http.Request) {
 func (a *App) projectNew(w http.ResponseWriter, r *http.Request) {
 	user, _ := auth.UserFrom(r.Context())
 	csrf := auth.CSRFToken(r.Context(), a.sessions)
-	render(w, r, http.StatusOK, adminviews.ProjectForm(user.Email, csrf, home.Project{Published: true}, true, ""))
+	render(w, r, http.StatusOK, adminviews.ProjectForm(user.Email, csrf, home.Project{Published: true}, a.listMedia(r.Context()), true, ""))
 }
 
 func (a *App) projectEdit(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +47,7 @@ func (a *App) projectEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	csrf := auth.CSRFToken(r.Context(), a.sessions)
-	render(w, r, http.StatusOK, adminviews.ProjectForm(user.Email, csrf, project, false, ""))
+	render(w, r, http.StatusOK, adminviews.ProjectForm(user.Email, csrf, project, a.listMedia(r.Context()), false, ""))
 }
 
 func (a *App) projectCreate(w http.ResponseWriter, r *http.Request) {
@@ -107,7 +109,7 @@ func (a *App) renderProjectFormError(w http.ResponseWriter, r *http.Request, pro
 	if err != nil && !errors.Is(err, home.ErrNotFound) {
 		message = err.Error()
 	}
-	render(w, r, http.StatusUnprocessableEntity, adminviews.ProjectForm(user.Email, csrf, project, isNew, message))
+	render(w, r, http.StatusUnprocessableEntity, adminviews.ProjectForm(user.Email, csrf, project, a.listMedia(r.Context()), isNew, message))
 }
 
 func (a *App) postList(w http.ResponseWriter, r *http.Request) {
@@ -125,7 +127,7 @@ func (a *App) postList(w http.ResponseWriter, r *http.Request) {
 func (a *App) postNew(w http.ResponseWriter, r *http.Request) {
 	user, _ := auth.UserFrom(r.Context())
 	csrf := auth.CSRFToken(r.Context(), a.sessions)
-	render(w, r, http.StatusOK, adminviews.PostForm(user.Email, csrf, home.PostDetail{Status: "draft", ReadingMinutes: 1}, true, ""))
+	render(w, r, http.StatusOK, adminviews.PostForm(user.Email, csrf, home.PostDetail{Status: "draft", ReadingMinutes: 1}, a.listMedia(r.Context()), true, ""))
 }
 
 func (a *App) postEdit(w http.ResponseWriter, r *http.Request) {
@@ -140,7 +142,7 @@ func (a *App) postEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	csrf := auth.CSRFToken(r.Context(), a.sessions)
-	render(w, r, http.StatusOK, adminviews.PostForm(user.Email, csrf, post, false, ""))
+	render(w, r, http.StatusOK, adminviews.PostForm(user.Email, csrf, post, a.listMedia(r.Context()), false, ""))
 }
 
 func (a *App) postCreate(w http.ResponseWriter, r *http.Request) {
@@ -202,7 +204,7 @@ func (a *App) renderPostFormError(w http.ResponseWriter, r *http.Request, post h
 	if err != nil && !errors.Is(err, home.ErrNotFound) {
 		message = err.Error()
 	}
-	render(w, r, http.StatusUnprocessableEntity, adminviews.PostForm(user.Email, csrf, post, isNew, message))
+	render(w, r, http.StatusUnprocessableEntity, adminviews.PostForm(user.Email, csrf, post, a.listMedia(r.Context()), isNew, message))
 }
 
 func (a *App) previewMarkdown(w http.ResponseWriter, r *http.Request) {
@@ -331,4 +333,13 @@ func splitList(value string) []string {
 		}
 	}
 	return result
+}
+
+func (a *App) listMedia(ctx context.Context) []media.Media {
+	items, err := a.media.List(ctx)
+	if err != nil {
+		a.logger.Warn("medya listesi okunamadı", "error", err)
+		return nil
+	}
+	return items
 }

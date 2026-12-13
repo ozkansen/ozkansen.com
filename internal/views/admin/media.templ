@@ -1,0 +1,97 @@
+package admin
+
+import (
+	"strconv"
+
+	"ozkansen.com/internal/media"
+)
+
+templ MediaPicker(items []media.Media) {
+	if len(items) > 0 {
+		<details class="mt-4 border border-rule">
+			<summary class="cursor-pointer px-3 py-2 text-[11px] uppercase tracking-[0.1em] text-accent">Görsel ekle</summary>
+			<div class="grid grid-cols-3 gap-3 border-t border-rule p-3 sm:grid-cols-5">
+				for _, item := range items {
+					<button
+						type="button"
+						class="group text-left"
+						@click={ "insertMarkdown($refs.content, " + strconv.Quote(media.Markdown(item)) + ")" }
+						title={ item.AltText }
+					>
+						<img class="aspect-[4/3] w-full border border-rule object-cover group-hover:border-accent" src={ "/uploads/" + item.StoredName } alt={ item.AltText } loading="lazy" decoding="async"/>
+						<span class="mt-1 block truncate text-[10px] text-muted">{ item.AltText }</span>
+					</button>
+				}
+			</div>
+		</details>
+	}
+}
+
+templ MediaPage(userEmail, csrfToken string, items []media.Media, errorMessage string, uploaded bool) {
+	@Base("Medya", "media", userEmail, csrfToken) {
+		<header class="max-w-[760px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">Medya</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Yazı ve proje içeriklerinde kullanılacak görseller. Alt metin erişilebilirlik için zorunlu.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[760px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+		if uploaded {
+			<div class="mt-6 max-w-[760px] border-l-2 border-accent bg-accent-subtle px-3 py-2 text-sm text-accent" role="status">Görsel yüklendi.</div>
+		}
+
+		<form class="mt-8 max-w-[760px] border-y border-rule py-5" method="post" action="/admin/medya" enctype="multipart/form-data">
+			<input type="hidden" name="_csrf" value={ csrfToken }/>
+			<div class="grid gap-4 sm:grid-cols-[1fr_1fr]">
+				<label class="block">
+					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Görsel</span>
+					<input class="mt-1 block w-full text-sm text-muted file:mr-3 file:border-0 file:bg-accent file:px-3 file:py-2 file:text-xs file:text-canvas" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required/>
+					<span class="mt-1 block text-[11px] text-muted">JPEG, PNG, WebP veya GIF · en fazla 5 MB</span>
+				</label>
+				<label class="block">
+					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Alt metin</span>
+					<input class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent" type="text" name="alt_text" required/>
+					<span class="mt-1 block text-[11px] text-muted">Görseli görmeyen biri için kısa açıklama.</span>
+				</label>
+			</div>
+			<button type="submit" class="mt-4 bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover">Yükle</button>
+		</form>
+
+		<section class="mt-10" aria-labelledby="media-grid-heading">
+			<div class="flex items-baseline justify-between gap-4">
+				<h2 id="media-grid-heading" class="font-display text-2xl">Kütüphane</h2>
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ strconv.Itoa(len(items)) } görsel</span>
+			</div>
+
+			if len(items) == 0 {
+				<p class="mt-4 border-t border-rule pt-4 text-sm text-muted">Henüz görsel yok. İlk görseli yukarıdan yükle.</p>
+			} else {
+				<div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+					for _, item := range items {
+						<article class="flex flex-col border border-rule">
+							<img class="aspect-[4/3] w-full bg-surface-subtle object-cover" src={ "/uploads/" + item.StoredName } alt={ item.AltText } loading="lazy" decoding="async"/>
+							<div class="flex flex-1 flex-col p-3">
+								<p class="truncate text-sm font-medium" title={ item.OriginalName }>{ item.OriginalName }</p>
+								<p class="mt-1 text-[11px] text-muted">{ strconv.Itoa(item.Width) } × { strconv.Itoa(item.Height) } · { media.HumanSize(item.SizeBytes) }</p>
+								<p class="mt-2 text-xs leading-relaxed text-muted">{ item.AltText }</p>
+								<div class="mt-auto flex flex-wrap items-center gap-3 pt-3">
+									<div x-data="{ copied: false }">
+										<button type="button" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent" @click={ copyMarkdownExpr(media.Markdown(item)) }>
+											<span x-text="copied ? 'Kopyalandı' : 'Markdown kopyala'">Markdown kopyala</span>
+										</button>
+									</div>
+									<form method="post" action={ "/admin/medya/" + item.ID + "/sil" } x-data="" @submit="if (!confirm('Bu görsel silinsin mi?')) $event.preventDefault()">
+										<input type="hidden" name="_csrf" value={ csrfToken }/>
+										<button type="submit" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-danger hover:border-danger">Sil</button>
+									</form>
+								</div>
+							</div>
+						</article>
+					}
+				</div>
+			}
+		</section>
+	}
+}

@@ -22,6 +22,7 @@ import (
 	"ozkansen.com/internal/feeds"
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/httputil"
+	"ozkansen.com/internal/media"
 	"ozkansen.com/internal/middleware"
 	"ozkansen.com/internal/views/pages"
 )
@@ -40,7 +41,7 @@ const shutdownTimeout = 10 * time.Second
 // yapılır ki bu fonksiyon çevresel değişkene bağımlı olmasın.
 type homeProvider func(context.Context) (pages.HomeView, error)
 
-func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, adminApp *adminapp.App, content *home.Store, siteURL string) (*chi.Mux, error) {
+func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, adminApp *adminapp.App, content *home.Store, siteURL string, mediaStore *media.Store) (*chi.Mux, error) {
 	r := chi.NewRouter()
 
 	// Middleware zinciri: stdlib uyumlu imza (func(http.Handler) http.Handler)
@@ -76,6 +77,9 @@ func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, ad
 	if content != nil {
 		r.Get("/projeler/{slug}", projectPageHandler(logger, content, siteURL))
 		r.Get("/yazilar/{slug}", postPageHandler(logger, content, siteURL))
+	}
+	if mediaStore != nil {
+		r.Handle("/uploads/*", http.StripPrefix("/uploads/", mediaStore))
 	}
 	if adminApp != nil {
 		adminApp.Mount(r)
@@ -283,6 +287,7 @@ func main() {
 	var (
 		adminApp     *adminapp.App
 		contentStore *home.Store
+		mediaStore   *media.Store
 	)
 
 	if cfg.DatabaseURL != "" {
@@ -346,13 +351,20 @@ func main() {
 			logger.Warn("Yönetici kullanıcısı yok; ADMIN_EMAIL ve ADMIN_PASSWORD ile ilk kullanıcıyı oluşturun")
 		}
 
-		adminApp = adminapp.New(logger, auth.NewSessionManager(pool, cfg.CookieSecure), users, store)
+		mediaStore, err = media.NewStore(pool, cfg.UploadDir)
+		if err != nil {
+			cancel()
+			logger.Error("Medya dizini hazırlanamadı", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+
+		adminApp = adminapp.New(logger, auth.NewSessionManager(pool, cfg.CookieSecure), users, store, mediaStore)
 		cancel()
 	} else {
 		logger.Warn("DATABASE_URL yok; örnek içerik kullanılıyor")
 	}
 
-	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp, contentStore, cfg.SiteURL)
+	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp, contentStore, cfg.SiteURL, mediaStore)
 	if err != nil {
 		logger.Error("Router kurulamadı (statik varlıklar yüklenemedi)", slog.String("error", err.Error()))
 		os.Exit(1)

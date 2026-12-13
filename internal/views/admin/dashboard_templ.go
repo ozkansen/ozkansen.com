@@ -81,7 +81,7 @@ func Dashboard(userEmail, csrfToken string, projectCount, postCount, featuredCou
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</p></div></section><section class=\"mt-10 border-t border-rule pt-6\"><h2 class=\"font-display text-xl\">Hızlı işler</h2><div class=\"mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm\"><a class=\"border-b border-transparent text-accent hover:border-accent\" href=\"/admin/ana-sayfa\">Ana sayfayı düzenle →</a> <a class=\"border-b border-transparent text-muted hover:border-rule-strong hover:text-ink\" href=\"/\" target=\"_blank\" rel=\"noopener\">Siteyi gör ↗</a></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</p></div></section><section class=\"mt-10 border-t border-rule pt-6\"><h2 class=\"font-display text-xl\">Hızlı işler</h2><div class=\"mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm\"><a class=\"border-b border-transparent text-accent hover:border-accent\" href=\"/admin/ana-sayfa\">Ana sayfayı düzenle →</a> <a class=\"border-b border-transparent text-muted hover:border-rule-strong hover:text-ink\" href=\"/admin/medya\">Medya kütüphanesi →</a> <a class=\"border-b border-transparent text-muted hover:border-rule-strong hover:text-ink\" href=\"/\" target=\"_blank\" rel=\"noopener\">Siteyi gör ↗</a></div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

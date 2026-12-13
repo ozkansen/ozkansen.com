@@ -6,6 +6,7 @@ import (
 
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/markdown"
+	"ozkansen.com/internal/media"
 )
 
 templ ProjectList(userEmail, csrfToken string, projects []home.ProjectRow, saved bool) {
@@ -69,7 +70,7 @@ templ ProjectList(userEmail, csrfToken string, projects []home.ProjectRow, saved
 	}
 }
 
-templ ProjectForm(userEmail, csrfToken string, project home.Project, isNew bool, errorMessage string) {
+templ ProjectForm(userEmail, csrfToken string, project home.Project, media []media.Media, isNew bool, errorMessage string) {
 	@Base(projectFormTitle(isNew), "projects", userEmail, csrfToken) {
 		<header class="max-w-[760px]">
 			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Projeler</p>
@@ -81,7 +82,7 @@ templ ProjectForm(userEmail, csrfToken string, project home.Project, isNew bool,
 			<div class="mt-6 max-w-[820px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
 		}
 
-		<form class="mt-8 max-w-[820px]" method="post" action={ projectFormAction(project, isNew) }>
+		<form class="mt-8 max-w-[820px]" method="post" action={ projectFormAction(project, isNew) } x-data="{}">
 			<input type="hidden" name="_csrf" value={ csrfToken }/>
 
 			<div class="grid gap-4 sm:grid-cols-2">
@@ -92,10 +93,12 @@ templ ProjectForm(userEmail, csrfToken string, project home.Project, isNew bool,
 				</div>
 			</div>
 
+			@MediaPicker(media)
+
 			<div class="mt-5">
 				<label class="block">
 					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik (Markdown)</span>
-					<textarea class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 font-mono text-[13px] leading-relaxed focus:border-accent" name="content_md" rows="16">{ project.ContentMD }</textarea>
+					<textarea class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 font-mono text-[13px] leading-relaxed focus:border-accent" name="content_md" rows="16" x-ref="content">{ project.ContentMD }</textarea>
 				</label>
 			</div>
 
@@ -191,7 +194,7 @@ templ PostList(userEmail, csrfToken string, posts []home.PostRow, saved bool) {
 	}
 }
 
-templ PostForm(userEmail, csrfToken string, post home.PostDetail, isNew bool, errorMessage string) {
+templ PostForm(userEmail, csrfToken string, post home.PostDetail, media []media.Media, isNew bool, errorMessage string) {
 	@Base(postFormTitle(isNew), "posts", userEmail, csrfToken) {
 		<header class="max-w-[760px]">
 			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Yazılar</p>
@@ -203,7 +206,7 @@ templ PostForm(userEmail, csrfToken string, post home.PostDetail, isNew bool, er
 			<div class="mt-6 max-w-[980px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
 		}
 
-		<form class="mt-8 max-w-[980px]" method="post" action={ postFormAction(post, isNew) }>
+		<form class="mt-8 max-w-[980px]" method="post" action={ postFormAction(post, isNew) } x-data="{}">
 			<input type="hidden" name="_csrf" value={ csrfToken }/>
 
 			<div class="grid gap-4 sm:grid-cols-2">
@@ -221,6 +224,8 @@ templ PostForm(userEmail, csrfToken string, post home.PostDetail, isNew bool, er
 				</label>
 			</div>
 
+			@MediaPicker(media)
+
 			<div class="mt-5 grid gap-5 lg:grid-cols-2">
 				<label class="block">
 					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik (Markdown)</span>
@@ -228,6 +233,7 @@ templ PostForm(userEmail, csrfToken string, post home.PostDetail, isNew bool, er
 						class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 font-mono text-[13px] leading-relaxed focus:border-accent"
 						name="content_md"
 						rows="20"
+						x-ref="content"
 						hx-post="/admin/onizleme"
 						hx-trigger="keyup changed delay:500ms"
 						hx-target="#post-preview"

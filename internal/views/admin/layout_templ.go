@@ -40,14 +40,14 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " · Yönetim</title><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/htmx_4.0.1.min.js\" defer></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\" defer></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script></head><body class=\"min-h-svh bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#admin-main\">İçeriğe geç</a><header class=\"border-b border-rule\"><div class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-3\"><div class=\"flex items-baseline gap-3\"><a class=\"font-display text-lg leading-none\" href=\"/admin\">Özkan Şen</a> <span class=\"text-[11px] uppercase tracking-[0.14em] text-muted\">Yönetim</span></div><div class=\"flex items-center gap-4 text-xs text-muted\"><span class=\"max-w-[220px] truncate\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " · Yönetim</title><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/htmx_4.0.1.min.js\" defer></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\" defer></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script><script src=\"/static/js/admin.js\" defer></script></head><body class=\"min-h-svh bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#admin-main\">İçeriğe geç</a><header class=\"border-b border-rule\"><div class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-3\"><div class=\"flex items-baseline gap-3\"><a class=\"font-display text-lg leading-none\" href=\"/admin\">Özkan Şen</a> <span class=\"text-[11px] uppercase tracking-[0.14em] text-muted\">Yönetim</span></div><div class=\"flex items-center gap-4 text-xs text-muted\"><span class=\"max-w-[220px] truncate\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(userEmail)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 28, Col: 54}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 29, Col: 54}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -60,7 +60,7 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(csrfToken).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 30, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 31, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -238,7 +238,7 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var13 = []any{navClass(active == "account")}
+			var templ_7745c5c3_Var13 = []any{navClass(active == "media")}
 			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var13...)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -252,7 +252,7 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\" href=\"/admin/hesap\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\" href=\"/admin/medya\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -266,7 +266,47 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 			}
 			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, ">Hesap</a> <a class=\"mt-2 border-b border-transparent py-1 text-accent hover:border-accent\" href=\"/\" target=\"_blank\" rel=\"noopener\">Siteyi gör ↗</a></nav></aside><main id=\"admin-main\" class=\"min-w-0 px-5 py-8 md:px-8\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, ">Medya</a> ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		{
+			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
+			templ_7745c5c3_Buffer := templ.GetBuffer()
+			var templ_7745c5c3_ElementScripts []templ.ComponentScript
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<a class=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var15 = []any{navClass(active == "account")}
+			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var15...)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var15).String()).Resolve(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 1, Col: 0}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var16)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "\" href=\"/admin/hesap\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templ.RenderScriptItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_ElementScripts...)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteTo(templ_7745c5c3_ElementWriter)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, ">Hesap</a> <a class=\"mt-2 border-b border-transparent py-1 text-accent hover:border-accent\" href=\"/\" target=\"_blank\" rel=\"noopener\">Siteyi gör ↗</a></nav></aside><main id=\"admin-main\" class=\"min-w-0 px-5 py-8 md:px-8\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -274,7 +314,7 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</main></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</main></div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

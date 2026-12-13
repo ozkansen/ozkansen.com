@@ -37,9 +37,19 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/admin`: proje/yazı sayaçları.
 - `/admin/ana-sayfa`: kapak, şu an, hakkımda, deneyim ve iletişim metinleri; proje sırası/öne çıkarma/yayın ve yazı yayın durumu.
 - `/admin/projeler` ve `/admin/yazilar`: tam CRUD; Markdown içerik, slug, özet, sıra, durum. Yazı editöründe htmx canlı Markdown önizleme.
+- `/admin/medya`: görsel yükleme, alt metin, kütüphane, Markdown kopyalama ve silme. Editörlerdeki “Görsel ekle” panelinden imlecin olduğu yere Markdown eklenir.
 - `/admin/hesap`: şifre değiştirme; diğer oturumlar `session_epoch` ile düşer.
 - Kaydetmeler htmx ile yerinde; formda kaydedilmemiş değişiklik uyarısı Alpine ile.
 - Üretimde `__Host-session`, `Secure` ve `HttpOnly` çerez; `COOKIE_SECURE=true`.
+
+## Medya
+
+- `UPLOAD_DIR` (varsayılan `./uploads`); üretimde kalıcı volume kullan.
+- En fazla 5 MB; JPEG, PNG, WebP, GIF. SVG reddedilir; alt metin zorunlu.
+- JPEG/PNG yüklemeleri yeniden kodlanır (EXIF temizliği); WebP/GIF orijinal saklanır.
+- `/uploads/{ad}` immutable cache ile sunulur; CSP yalnızca self görsellere izin verir.
+- Markdown: `![alt](/uploads/ad.webp "caption")`; caption varsa `<figure>/<figcaption>` olarak render edilir, görseller lazy yüklenir.
+- İçerikte kullanılan görsel silinemez; önce Markdown’dan kaldırılmalı.
 
 ## Public rotalar
 

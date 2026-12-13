@@ -36,7 +36,7 @@ func newTestRouter(t *testing.T) (*chi.Mux, *bytes.Buffer) {
 
 	r, err := newRouter(logger, testStaticRoot(t), func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
-	}, nil, nil, "http://localhost:8080")
+	}, nil, nil, "http://localhost:8080", nil)
 	if err != nil {
 		t.Fatalf("newRouter: %v", err)
 	}
@@ -198,7 +198,7 @@ func TestRouterMethodNotAllowed(t *testing.T) {
 func TestNewRouterFailsWithoutStaticDir(t *testing.T) {
 	if _, err := newRouter(slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)), "/var/tmp/ozkansen-yok-boyle-bir-dizin", func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
-	}, nil, nil, "http://localhost:8080"); err == nil {
+	}, nil, nil, "http://localhost:8080", nil); err == nil {
 		t.Fatal("statik dizin yokken newRouter hata vermeli")
 	}
 }
