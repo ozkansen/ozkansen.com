@@ -14,6 +14,9 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"ozkansen.com/internal/assets"
+	"ozkansen.com/internal/config"
+	"ozkansen.com/internal/db"
+	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/httputil"
 	"ozkansen.com/internal/middleware"
 	"ozkansen.com/internal/views/pages"
@@ -31,7 +34,9 @@ const shutdownTimeout = 10 * time.Second
 //
 // staticRoot boşsa assets.New varsayılan kökü kullanır. Ortam okuması main'de
 // yapılır ki bu fonksiyon çevresel değişkene bağımlı olmasın.
-func newRouter(logger *slog.Logger, staticRoot string) (*chi.Mux, error) {
+type homeProvider func(context.Context) (pages.HomeView, error)
+
+func newRouter(logger *slog.Logger, staticRoot string, home homeProvider) (*chi.Mux, error) {
 	r := chi.NewRouter()
 
 	// Middleware zinciri: stdlib uyumlu imza (func(http.Handler) http.Handler)
@@ -57,11 +62,23 @@ func newRouter(logger *slog.Logger, staticRoot string) (*chi.Mux, error) {
 	// 2. Sayfa ve API Route'ları
 	// chi'de metot-kayıtlı route'lar diğer metotlara otomatik 405 + Allow döner;
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
-	r.Get("/", templ.Handler(pages.Home(pages.SampleHome())).ServeHTTP)
+	r.Get("/", homePageHandler(logger, home))
 	r.Get("/api/status", apiStatusHandler)
 	r.NotFound(templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP)
 
 	return r, nil
+}
+
+func homePageHandler(logger *slog.Logger, provider homeProvider) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		view, err := provider(r.Context())
+		if err != nil {
+			logger.Error("Ana sayfa yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		templ.Handler(pages.Home(view)).ServeHTTP(w, r)
+	}
 }
 
 func main() {
@@ -70,7 +87,63 @@ func main() {
 	logger := newLogger(os.Getenv("APP_ENV"), os.Stdout)
 	slog.SetDefault(logger)
 
-	r, err := newRouter(logger, os.Getenv("STATIC_DIR"))
+	cfg, err := config.Load()
+	if err != nil {
+		logger.Error("Konfigürasyon okunamadı", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+
+	provider := homeProvider(func(context.Context) (pages.HomeView, error) {
+		return pages.SampleHome(), nil
+	})
+
+	if cfg.DatabaseURL != "" {
+		startupCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+
+		if cfg.RunMigrations {
+			if err := db.Migrate(startupCtx, cfg.DatabaseURL); err != nil {
+				cancel()
+				logger.Error("Migration uygulanamadı", slog.String("error", err.Error()))
+				os.Exit(1)
+			}
+		}
+
+		pool, err := db.Open(startupCtx, cfg.DatabaseURL)
+		if err != nil {
+			cancel()
+			logger.Error("Veritabanına bağlanılamadı", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		defer pool.Close()
+
+		store := home.NewStore(pool)
+		if _, err := store.Load(startupCtx); err != nil {
+			switch {
+			case errors.Is(err, home.ErrNotFound) && !cfg.IsProduction():
+				logger.Warn("Ana sayfa içeriği yok; örnek içerik kullanılıyor")
+			default:
+				cancel()
+				logger.Error("Ana sayfa içeriği okunamadı", slog.String("error", err.Error()))
+				os.Exit(1)
+			}
+		}
+
+		provider = func(ctx context.Context) (pages.HomeView, error) {
+			content, err := store.Load(ctx)
+			if errors.Is(err, home.ErrNotFound) && !cfg.IsProduction() {
+				return pages.SampleHome(), nil
+			}
+			if err != nil {
+				return pages.HomeView{}, err
+			}
+			return pages.HomeViewFrom(content), nil
+		}
+		cancel()
+	} else {
+		logger.Warn("DATABASE_URL yok; örnek içerik kullanılıyor")
+	}
+
+	r, err := newRouter(logger, cfg.StaticDir, provider)
 	if err != nil {
 		logger.Error("Router kurulamadı (statik varlıklar yüklenemedi)", slog.String("error", err.Error()))
 		os.Exit(1)

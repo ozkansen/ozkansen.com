@@ -1,103 +1,140 @@
 package pages
 
-import "ozkansen.com/internal/views/ui"
+import (
+	"fmt"
+	"strconv"
+	"strings"
 
-// HomeView, ana sayfanın veri sözleşmesidir. Şimdilik SampleHome ile statik
-// örnek veri taşır; içerik katmanı geldiğinde handler aynı struct'ı DB'den
-// doldurur ve templ dosyaları değişmez.
+	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/views/ui"
+)
+
+// HomeView, ana sayfanın templ sözleşmesidir. İçerik kaynağı (örnek veri veya
+// PostgreSQL) değişse de templ dosyaları bu modeli görür.
 type HomeView struct {
-	Name            string
-	HeroLines       []ui.HeroLine
-	Standfirst      string
-	About           string
-	Status          ui.Status
-	CoverWorks      []ui.WorkItem
-	CoverPosts      []ui.PostItem
-	Works           []ui.WorkItem
-	Posts           []ui.PostItem
-	Experience      []ui.ExperienceItem
-	ExperienceNote  string
-	ExperienceCount string
-	ContactNote     string
-	Email           string
-	Socials         []ui.SocialLink
+	Name                   string
+	SEOTitle               string
+	SEODescription         string
+	FolioLeft              string
+	FolioRight             string
+	ContinuationFolioLeft  string
+	ContinuationFolioRight string
+	HeroLines              []ui.HeroLine
+	Standfirst             string
+	About                  string
+	AboutLinkLabel         string
+	Status                 ui.Status
+	CoverWorks             []ui.WorkItem
+	CoverPosts             []ui.PostItem
+	Works                  []ui.WorkItem
+	Posts                  []ui.PostItem
+	Experience             []ui.ExperienceItem
+	ExperienceNote         string
+	ExperienceCount        string
+	ContactNote            string
+	Email                  string
+	Socials                []ui.SocialLink
 }
 
-// SampleHome, tasarım önizlemesindeki içerikle aynı örnek veriyi döndürür.
-// E-posta, sosyal URL'ler, üçüncü iş ve son iki yazı yer tutucudur.
+// SampleHome, DB yokken kullanılan örnek görünümü üretir.
 func SampleHome() HomeView {
-	works := []ui.WorkItem{
-		{
-			Number:  "01",
-			Kicker:  "Kamu altyapısı · 2025",
-			Title:   "Yüksek trafikli kamu API’si",
-			Summary: "Yüksek hacim, ölçülebilir gecikme, kesintisiz sürüm.",
-			Year:    "2025",
-			Sector:  "Kamu",
-			Stack:   "Go · PostgreSQL",
+	return HomeViewFrom(home.Sample())
+}
+
+// HomeViewFrom, içerik katmanı modelini templ modeline çevirir.
+func HomeViewFrom(h home.Home) HomeView {
+	works := make([]ui.WorkItem, 0, len(h.Works))
+	for index, work := range h.Works {
+		year := ""
+		if work.Year > 0 {
+			year = strconv.Itoa(work.Year)
+		}
+		works = append(works, ui.WorkItem{
+			Number:  fmt.Sprintf("%02d", index+1),
+			Kicker:  joinNonEmpty(work.Sector, year),
+			Title:   work.Title,
+			Summary: work.Summary,
+			Year:    year,
+			Sector:  work.Sector,
+			Stack:   strings.Join(work.Stack, " · "),
 			Href:    "#isler",
-		},
-		{
-			Number:  "02",
-			Kicker:  "Güvenlik · 2024",
-			Title:   "Sıfırdan kimlik doğrulama katmanı",
-			Summary: "Oturum, yetki ve denetim izi tek çatıda.",
-			Year:    "2024",
-			Sector:  "Güvenlik",
-			Stack:   "Go · OIDC · PostgreSQL",
-			Href:    "#isler",
-		},
-		{
-			Number:  "03",
-			Kicker:  "Altyapı · 2023",
-			Title:   "Gözlemlenebilirlik hattı",
-			Summary: "Log, metrik ve izlerin tek akışı.",
-			Year:    "2023",
-			Sector:  "Altyapı",
-			Stack:   "Go · OpenTelemetry",
-			Href:    "#devam",
-		},
+		})
 	}
 
-	posts := []ui.PostItem{
-		{Title: "Go’da graceful shutdown’ı doğru yapmak", DateLabel: "12 Kas 2026", DateISO: "2026-11-12", Href: "#yazilar"},
-		{Title: "Bir log satırının peşinden", DateLabel: "3 Eki 2026", DateISO: "2026-10-03", Href: "#yazilar"},
-		{Title: "Kimlik doğrulamada yedi yaygın hata", DateLabel: "21 Eyl 2026", DateISO: "2026-09-21", Href: "#tum-yazilar"},
-		{Title: "Bir sistemin sınırlarını çizmek", DateLabel: "8 Ağu 2026", DateISO: "2026-08-08", Href: "#tum-yazilar"},
+	posts := make([]ui.PostItem, 0, len(h.Posts))
+	for _, post := range h.Posts {
+		posts = append(posts, ui.PostItem{
+			Title:     post.Title,
+			DateLabel: home.DateLabel(post.PublishedAt),
+			DateISO:   post.PublishedAt.Format("2006-01-02"),
+			Href:      "#yazilar",
+		})
 	}
+
+	experience := make([]ui.ExperienceItem, 0, len(h.Experience))
+	for _, item := range h.Experience {
+		experience = append(experience, ui.ExperienceItem{Label: item.Label, Value: item.Value})
+	}
+
+	socials := make([]ui.SocialLink, 0, len(h.Socials))
+	for _, link := range h.Socials {
+		socials = append(socials, ui.SocialLink{Label: link.Label, Href: link.Href, External: link.External})
+	}
+
+	coverWorks := firstN(works, 2)
+	coverPosts := firstN(posts, 2)
 
 	return HomeView{
-		Name: "Özkan Şen",
-		HeroLines: []ui.HeroLine{
-			{Text: "Yüksek trafikli"},
-			{Text: "sistemleri", Emphasis: "sakin"},
-			{Text: "tutarım."},
-		},
-		Standfirst: "Dağıtık servisler, kimlik doğrulama ve güvenlik üzerine çalışıyorum. Savunma sanayiinde yedi yılı aşkın süredir backend sistemleri kuruyorum.",
-		About:      "Sistemleri sade, sınırları görünür ve hataları öngörülebilir kurmayı önemsiyorum. Kod kadar cümlenin de okunur olması benim için aynı işin parçası.",
+		Name:                   h.Name,
+		SEOTitle:               h.SEOTitle,
+		SEODescription:         h.SEODescription,
+		FolioLeft:              h.FolioLeft,
+		FolioRight:             h.FolioRight,
+		ContinuationFolioLeft:  h.ContinuationFolioLeft,
+		ContinuationFolioRight: h.ContinuationFolioRight,
+		HeroLines:              toHeroLines(h.HeroLines),
+		Standfirst:             h.Standfirst,
+		About:                  h.About,
+		AboutLinkLabel:         h.AboutLinkLabel,
 		Status: ui.Status{
-			Label: "Şu an",
-			Main:  "Savunma sanayii · backend · 7+ yıl",
-			Meta:  "Go · kimlik doğrulama · güvenlik",
+			Label: h.StatusLabel,
+			Main:  h.StatusMain,
+			Meta:  h.StatusMeta,
 		},
-		CoverWorks: works[:2],
-		Works:      works,
-		CoverPosts: posts[:2],
-		Posts:      posts,
-		Experience: []ui.ExperienceItem{
-			{Label: "Alan", Value: "Savunma sanayii"},
-			{Label: "Rol", Value: "Backend"},
-			{Label: "Süre", Value: "7+ yıl"},
-			{Label: "Stack", Value: "Go · PostgreSQL · Linux"},
-		},
-		ExperienceNote:  "Dağıtık sistemler, kimlik doğrulama ve güvenlik altyapıları.",
-		ExperienceCount: "7+",
-		ContactNote:     "Bir sistem, bir yazı ya da sadece merhaba.",
-		Email:           "merhaba@ozkansen.com",
-		Socials: []ui.SocialLink{
-			{Label: "GitHub", Href: "https://github.com/ozkansen", External: true},
-			{Label: "LinkedIn", Href: "https://www.linkedin.com/in/ozkansen", External: true},
-			{Label: "RSS", Href: "/rss.xml"},
-		},
+		CoverWorks:      coverWorks,
+		CoverPosts:      coverPosts,
+		Works:           works,
+		Posts:           posts,
+		Experience:      experience,
+		ExperienceNote:  h.ExperienceNote,
+		ExperienceCount: h.ExperienceCount,
+		ContactNote:     h.ContactNote,
+		Email:           h.Email,
+		Socials:         socials,
 	}
+}
+
+func toHeroLines(lines []home.HeroLine) []ui.HeroLine {
+	result := make([]ui.HeroLine, 0, len(lines))
+	for _, line := range lines {
+		result = append(result, ui.HeroLine{Text: line.Text, Emphasis: line.Emphasis})
+	}
+	return result
+}
+
+func joinNonEmpty(parts ...string) string {
+	nonEmpty := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if strings.TrimSpace(part) != "" {
+			nonEmpty = append(nonEmpty, part)
+		}
+	}
+	return strings.Join(nonEmpty, " · ")
+}
+
+func firstN[T any](items []T, n int) []T {
+	if len(items) <= n {
+		return items
+	}
+	return items[:n]
 }

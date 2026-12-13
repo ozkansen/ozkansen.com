@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+
+	"ozkansen.com/internal/views/pages"
 )
 
 // testStaticRoot, testler için geçerli bir statik kök hazırlar.
@@ -31,7 +34,9 @@ func newTestRouter(t *testing.T) (*chi.Mux, *bytes.Buffer) {
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
 
-	r, err := newRouter(logger, testStaticRoot(t))
+	r, err := newRouter(logger, testStaticRoot(t), func(context.Context) (pages.HomeView, error) {
+		return pages.SampleHome(), nil
+	})
 	if err != nil {
 		t.Fatalf("newRouter: %v", err)
 	}
@@ -128,7 +133,9 @@ func TestRouterMethodNotAllowed(t *testing.T) {
 }
 
 func TestNewRouterFailsWithoutStaticDir(t *testing.T) {
-	if _, err := newRouter(slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)), "/var/tmp/ozkansen-yok-boyle-bir-dizin"); err == nil {
+	if _, err := newRouter(slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)), "/var/tmp/ozkansen-yok-boyle-bir-dizin", func(context.Context) (pages.HomeView, error) {
+		return pages.SampleHome(), nil
+	}); err == nil {
 		t.Fatal("statik dizin yokken newRouter hata vermeli")
 	}
 }
