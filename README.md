@@ -98,7 +98,9 @@ cp .env.example .env   # POSTGRES_PASSWORD, SITE_URL, COOKIE_SECURE, ADMIN_* gü
 docker compose up -d --build
 ```
 
-- `app` + `db` aynı compose’da; migration’lar boot’ta uygulanır.
+- `app` + `db` aynı compose’da; PostgreSQL 19 (`postgres:19-alpine`) kullanılır, migration’lar boot’ta uygulanır.
+- Boş veritabanında ana sayfa örnek içerikle oluşturulur; `/admin/ana-sayfa` üzerinden düzenle.
+- PostgreSQL 17 veri dizini 19 ile doğrudan açılmaz; major yükseltmede `pg_dump` + restore gerekir.
 - `uploads` adlı named volume medya dosyalarını taşır.
 - TLS ters proxy’de sonlanıyorsa `SITE_URL=https://...` ve `COOKIE_SECURE=true` kullan.
 - Yedek: `make backup` → `backups/db-*.sql.gz` + `backups/uploads-*.tar.gz`.

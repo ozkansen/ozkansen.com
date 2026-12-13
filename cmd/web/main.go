@@ -437,13 +437,19 @@ func main() {
 		store := home.NewStore(pool)
 		contentStore = store
 		if _, err := store.Load(startupCtx); err != nil {
-			switch {
-			case errors.Is(err, home.ErrNotFound) && !cfg.IsProduction():
-				logger.Warn("Ana sayfa içeriği yok; örnek içerik kullanılıyor")
-			default:
+			if !errors.Is(err, home.ErrNotFound) {
 				cancel()
 				logger.Error("Ana sayfa içeriği okunamadı", slog.String("error", err.Error()))
 				os.Exit(1)
+			}
+			created, ensureErr := home.EnsureHomepage(startupCtx, pool)
+			if ensureErr != nil {
+				cancel()
+				logger.Error("Ana sayfa içeriği oluşturulamadı", slog.String("error", ensureErr.Error()))
+				os.Exit(1)
+			}
+			if created {
+				logger.Warn("Ana sayfa içeriği yoktu; örnek içerikle oluşturuldu", slog.String("admin", "/admin/ana-sayfa"))
 			}
 		}
 
