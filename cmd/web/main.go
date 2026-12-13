@@ -57,7 +57,7 @@ func newRouter(logger *slog.Logger, staticRoot string) (*chi.Mux, error) {
 	// 2. Sayfa ve API Route'ları
 	// chi'de metot-kayıtlı route'lar diğer metotlara otomatik 405 + Allow döner;
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
-	r.Get("/", templ.Handler(pages.Home("Özkan")).ServeHTTP)
+	r.Get("/", templ.Handler(pages.Home(pages.SampleHome())).ServeHTTP)
 	r.Get("/api/status", apiStatusHandler)
 	r.NotFound(templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP)
 

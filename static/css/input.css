@@ -4,8 +4,158 @@
 @source "../../**/*.templ";
 @source "../../**/*.go";
 
-/* Alpine.js defer ile yüklendiği için x-show/x-if içerikleri Alpine
-   çalışana kadar görünür kalır; x-cloak bu ilk boyama flash'ını engeller. */
-[x-cloak] {
-	display: none !important;
+/* Self-hosted fontlar (design-system/tokens.json: Newsreader + Inter).
+   Türkçe latin-ext karakterleri pyftsubset ile korunmuştur. */
+@font-face {
+	font-family: "Newsreader";
+	src: url("/static/fonts/newsreader-400-normal.woff") format("woff");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Newsreader";
+	src: url("/static/fonts/newsreader-400-italic.woff") format("woff");
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Inter";
+	src: url("/static/fonts/inter-400.woff") format("woff");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Inter";
+	src: url("/static/fonts/inter-500.woff") format("woff");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@theme {
+	--color-canvas: #faf9f6;
+	--color-surface: #ffffff;
+	--color-surface-subtle: #f3f0e8;
+	--color-ink: #1a1a18;
+	--color-muted: #6b6b66;
+	--color-accent: #1f5136;
+	--color-accent-hover: #17402a;
+	--color-accent-subtle: #e8efe9;
+	--color-rule: #e3e0d8;
+	--color-rule-strong: #c9c4b8;
+
+	--font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	--font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+	--breakpoint-sm: 40rem;
+	--breakpoint-md: 56.25rem;
+	--breakpoint-xl: 100rem;
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		background-color: var(--color-canvas);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	::selection {
+		background: var(--color-accent-subtle);
+		color: var(--color-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	button,
+	input,
+	textarea,
+	select {
+		font: inherit;
+	}
+
+	h1 {
+		font-optical-sizing: auto;
+	}
+
+	[x-cloak] {
+		display: none !important;
+	}
+}
+
+@layer components {
+	.shell {
+		width: 100%;
+		max-width: 1160px;
+		margin-inline: auto;
+		padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+	}
+
+	.skip-link {
+		position: absolute;
+		left: 0.75rem;
+		top: -4rem;
+		z-index: 50;
+		padding: 0.55rem 0.8rem;
+		background: var(--color-ink);
+		color: var(--color-canvas);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		transition: top 150ms ease-out;
+	}
+
+	.skip-link:focus {
+		top: 0.75rem;
+	}
+}
+
+@media (min-width: 1600px) {
+	.shell {
+		max-width: 1320px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation: none !important;
+	}
+}
+
+@media print {
+	.skip-link {
+		display: none;
+	}
+
+	body {
+		background: #fff;
+	}
 }

@@ -9,9 +9,14 @@ package pages
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "ozkansen.com/internal/views/layout"
+import (
+	"fmt"
 
-func Home(name string) templ.Component {
+	"ozkansen.com/internal/views/layout"
+	"ozkansen.com/internal/views/ui"
+)
+
+func Home(v HomeView) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -40,26 +45,122 @@ func Home(name string) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"space-y-8\"><div><h1 class=\"text-4xl font-extrabold tracking-tight\">Merhaba, Ben <span class=\"text-indigo-400\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"shell grid grid-cols-1 gap-y-10 py-[clamp(1.5rem,4vh,2.75rem)] md:min-h-[min(calc(100svh_-_4.0625rem),860px)] md:grid-cols-12 md:gap-x-8\"><section class=\"flex min-w-0 flex-col md:col-span-8\" aria-labelledby=\"hero-title\"><div class=\"flex items-baseline justify-between gap-4 border-b border-rule pb-3 text-[11px] uppercase tracking-[0.14em] text-muted\"><span>Dosya 01 · 2026</span> <span>Backend / Güvenlik</span></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.HeroStatement(v.HeroLines, v.Standfirst).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div id=\"hakkimda\" class=\"mt-6 max-w-[34rem] border-t border-rule pt-4\"><span class=\"text-[11px] uppercase leading-tight tracking-[0.14em] text-muted\">Hakkımda</span><p class=\"mt-2 text-[13px] leading-relaxed text-muted\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
-			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(name)
+			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(v.About)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/pages/home.templ`, Line: 10, Col: 54}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/pages/home.templ`, Line: 25, Col: 69}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</span> 👋</h1><p class=\"text-slate-400 text-lg mt-2\">Backend sistemler, modern web mimarileri ve açık kaynak yazılımlar geliştiriyorum.</p></div><!-- Alpine.js Örneği: İstemci Tarafında Çalışan Toggle/Dropdown --><div x-data=\"{ open: false }\" class=\"bg-slate-800/50 p-6 rounded-xl border border-slate-800 space-y-3\"><div class=\"flex items-center justify-between\"><span class=\"font-semibold text-sm text-slate-300\">Alpine.js İstemci Durumu</span> <button type=\"button\" @click=\"open = !open\" class=\"px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-md text-xs font-semibold transition\"><span x-text=\"open ? 'Gizle' : 'Detay Göster'\">Detay Göster</span></button></div><div x-show=\"open\" x-transition x-cloak class=\"p-4 bg-slate-900 rounded-lg text-slate-400 text-sm border border-slate-800\">Bu kutu sunucuya hiç istek atmadan, tamamen tarayıcıda Alpine.js `x-data` durumu ile yönetilir.</div></div><!-- htmx Örneği: Sunucudan Sayfa Yenilenmeden İçerik Çekme --><div class=\"bg-slate-800/50 p-6 rounded-xl border border-slate-800 space-y-4\"><div><h3 class=\"font-semibold text-slate-200\">htmx Sunucu Etkileşimi</h3><p class=\"text-xs text-slate-400\">Butona basıldığında sunucu tam bir sayfa değil, sadece ilgili HTML parçasını döner.</p></div><button type=\"button\" hx-get=\"/api/status\" hx-target=\"#status-box\" hx-swap=\"outerHTML\" class=\"px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-md text-sm font-semibold transition\">Sunucu Durumunu Kontrol Et</button><div id=\"status-box\" class=\"text-slate-500 text-sm italic\">Henüz istek atılmadı...</div></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p><a class=\"mt-3 inline-block border-b border-transparent text-[11px] uppercase tracking-[0.06em] text-accent hover:border-accent\" href=\"#hakkimda\">Dosyayı aç <span aria-hidden=\"true\">↗</span></a></div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.StatusBand(v.Status).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</section><aside class=\"flex min-w-0 flex-col border-t border-rule pt-8 md:col-span-4 md:border-l md:border-t-0 md:pl-8 md:pt-0\" aria-label=\"Seçili işler ve yazılar\"><section id=\"isler\" aria-labelledby=\"works-label\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.SectionLabel("works-label", "Seçili işler", fmt.Sprintf("%02d", len(v.CoverWorks)), "", "").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, item := range v.CoverWorks {
+				templ_7745c5c3_Err = ui.IndexItem(item).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</section><section id=\"yazilar\" class=\"mt-9 md:mt-auto\" aria-labelledby=\"posts-label\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.SectionLabel("posts-label", "Yazılar", "", "#tum-yazilar", "Tümü").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, item := range v.CoverPosts {
+				templ_7745c5c3_Err = ui.PostRow(item).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</section></aside></section><section id=\"devam\" class=\"border-t border-rule py-[clamp(4rem,8vh,7rem)]\" aria-label=\"Dosyanın devamı\"><div class=\"shell\"><div class=\"mb-[clamp(2rem,5vh,3.25rem)] flex items-baseline justify-between gap-4 border-b border-rule pb-3 text-[11px] uppercase tracking-[0.14em] text-muted\"><span>Dosya 02 · Devam</span> <span>İşler / Yazılar / Deneyim</span></div><section aria-labelledby=\"ledger-label\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.SectionLabel("ledger-label", "Tüm işler", fmt.Sprintf("%02d", len(v.Works)), "", "").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, item := range v.Works {
+				templ_7745c5c3_Err = ui.WorkLedgerRow(item).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div></section><div class=\"mt-[clamp(3rem,6vh,4.5rem)] grid grid-cols-1 gap-y-10 md:grid-cols-[7fr_5fr] md:gap-x-[clamp(2rem,5vw,4.5rem)]\"><section id=\"tum-yazilar\" aria-labelledby=\"writing-label\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.SectionLabel("writing-label", "Yazılar", fmt.Sprintf("%02d", len(v.Posts)), "", "").Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, item := range v.Posts {
+				templ_7745c5c3_Err = ui.PostRow(item).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</section>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.ExperienceStrip(v.Experience, v.ExperienceNote, v.ExperienceCount).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = ui.ContactBlock(v.Email, v.ContactNote, v.Socials).Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout.Base("Anasayfa | "+name).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout.Base(
+			"Özkan Şen — Backend sistemler ve güvenlik",
+			"Dağıtık sistemler, kimlik doğrulama ve güvenlik üzerine çalışan Özkan Şen'in kişisel dosyası.",
+			v.Name,
+		).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

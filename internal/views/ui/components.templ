@@ -1,0 +1,150 @@
+package ui
+
+import "strconv"
+
+templ Masthead(name string) {
+	<header class="border-b border-rule">
+		<div class="shell flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+			<a href="/" class="whitespace-nowrap font-display text-[1.3rem] leading-none tracking-[-0.01em]">{ name }</a>
+			<nav class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]" aria-label="Ana gezinme">
+				<a class="border-b border-transparent py-1 hover:border-accent" href="/#isler">İşler</a>
+				<a class="border-b border-transparent py-1 hover:border-accent" href="/#yazilar">Yazılar</a>
+				<a class="border-b border-transparent py-1 hover:border-accent" href="/#hakkimda">Hakkımda</a>
+				<a class="border-b border-transparent py-1 text-accent hover:border-accent" href="/#iletisim">
+					İletişim <span aria-hidden="true">↗</span>
+				</a>
+			</nav>
+		</div>
+	</header>
+}
+
+templ HeroStatement(lines []HeroLine, standfirst string) {
+	<div class="mt-[clamp(1.5rem,4.5vh,3rem)]">
+		<h1 id="hero-title" class="text-balance font-display text-[clamp(3.25rem,7.6vw,5.75rem)] font-normal leading-[0.92] tracking-[-0.035em] xl:text-[clamp(5.5rem,6.2vw,6.5rem)]">
+			for _, line := range lines {
+				<span class="block">
+					if line.Emphasis != "" {
+						{ line.Text + " " }
+						<em>{ line.Emphasis }</em>
+					} else {
+						{ line.Text }
+					}
+				</span>
+			}
+		</h1>
+		<p class="mt-6 max-w-[34rem] text-pretty text-[clamp(1.0625rem,1.3vw,1.1875rem)] leading-[1.55] text-muted">{ standfirst }</p>
+	</div>
+}
+
+templ SectionLabel(id, label, count, actionHref, actionLabel string) {
+	<div class="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
+		<h2 id={ id } class="text-[11px] font-medium uppercase leading-none tracking-[0.14em] text-muted">{ label }</h2>
+		if count != "" {
+			<span class="text-[11px] tracking-[0.06em] text-accent tabular-nums" aria-hidden="true">{ count }</span>
+		}
+		if actionHref != "" {
+			<a class="border-b border-transparent text-[11px] uppercase tracking-[0.06em] text-accent hover:border-accent" href={ safeHref(actionHref) }>
+				{ actionLabel } <span aria-hidden="true">↗</span>
+			</a>
+		}
+	</div>
+}
+
+templ StatusBand(status Status) {
+	<div class="mt-8 grid gap-3 bg-accent px-5 py-4 text-canvas md:mt-auto md:grid-cols-[4.5rem_minmax(0,1fr)_auto] md:items-center md:gap-5" role="group" aria-label={ status.Label }>
+		<span class="text-[11px] uppercase leading-none tracking-[0.14em]">{ status.Label }</span>
+		<p class="font-display text-[1.15rem] leading-tight tracking-[-0.005em]">{ status.Main }</p>
+		<p class="text-xs leading-snug tracking-[0.02em] md:text-right">{ status.Meta }</p>
+	</div>
+}
+
+templ IndexItem(item WorkItem) {
+	<a href={ safeHref(item.Href) } class="group grid grid-cols-[1.9rem_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b border-rule py-[1.15rem]">
+		<span class="pt-0.5 font-display text-sm tabular-nums text-muted transition-colors group-hover:text-accent" aria-hidden="true">{ item.Number }</span>
+		<span class="min-w-0">
+			<span class="mb-1.5 block text-[11px] uppercase leading-tight tracking-[0.14em] text-muted">{ item.Kicker }</span>
+			<span class="inline-block text-balance font-display text-[1.3rem] leading-[1.16] tracking-[-0.012em] transition-transform group-hover:translate-x-[3px]">{ item.Title }</span>
+			<span class="mt-1.5 block text-[13px] leading-[1.45] text-muted">{ item.Summary }</span>
+		</span>
+		<span class="pt-0.5 text-[0.95rem] text-muted transition group-hover:-translate-y-[3px] group-hover:translate-x-[3px] group-hover:text-accent" aria-hidden="true">↗</span>
+	</a>
+}
+
+templ PostRow(item PostItem) {
+	<a href={ safeHref(item.Href) } class="group grid grid-cols-1 items-baseline gap-x-4 gap-y-1 border-b border-rule py-3.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+		<span class="text-[0.9rem] font-medium leading-snug transition-colors group-hover:text-accent">{ item.Title }</span>
+		<time class="whitespace-nowrap text-[11px] tracking-[0.05em] text-muted tabular-nums" datetime={ item.DateISO }>{ item.DateLabel }</time>
+	</a>
+}
+
+templ WorkLedgerRow(item WorkItem) {
+	<a href={ safeHref(item.Href) } class="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-start gap-x-3 border-b border-rule py-6 md:grid-cols-[4.5rem_minmax(0,1fr)_13rem_auto] md:gap-x-8">
+		<span class="pt-1 font-display text-xl leading-none text-muted transition-colors group-hover:text-accent md:col-start-1 md:row-start-1 md:text-2xl" aria-hidden="true">{ item.Number }</span>
+		<span class="min-w-0 md:col-start-2 md:row-start-1">
+			<span class="block text-[11px] uppercase leading-tight tracking-[0.14em] text-muted">{ item.Kicker }</span>
+			<span class="mt-1 inline-block text-balance font-display text-[clamp(1.55rem,2.4vw,2.15rem)] leading-[1.1] tracking-[-0.018em] transition-transform group-hover:translate-x-1">{ item.Title }</span>
+			<span class="mt-2 block max-w-[56ch] text-sm leading-relaxed text-muted">{ item.Summary }</span>
+		</span>
+		<span class="pt-1 text-[0.95rem] text-muted transition group-hover:-translate-y-[3px] group-hover:translate-x-[3px] group-hover:text-accent md:col-start-4 md:row-start-1" aria-hidden="true">↗</span>
+		<span class="col-span-2 col-start-2 mt-2 text-[11px] uppercase leading-relaxed tracking-[0.06em] text-ink tabular-nums md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:text-right">
+			{ item.Year } · { item.Sector }
+			<span class="block normal-case tracking-[0.04em] text-muted">{ item.Stack }</span>
+		</span>
+	</a>
+}
+
+templ ExperienceStrip(items []ExperienceItem, note, count string) {
+	<section class="border-t border-rule pt-8 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+		@SectionLabel("experience-label", "Deneyim", count, "", "")
+		<dl class="m-0">
+			for _, item := range items {
+				<div class="grid grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-4 border-b border-rule py-3">
+					<dt class="m-0 text-[11px] uppercase leading-tight tracking-[0.14em] text-muted">{ item.Label }</dt>
+					<dd class="m-0 font-display text-[1.3rem] leading-tight tracking-[-0.008em]">{ item.Value }</dd>
+				</div>
+			}
+		</dl>
+		<p class="mt-4 text-[13px] leading-relaxed text-muted">{ note }</p>
+	</section>
+}
+
+templ ContactBlock(email, note string, socials []SocialLink) {
+	<section id="iletisim" class="mt-[clamp(4rem,8vh,6.5rem)] grid grid-cols-1 items-end gap-8 border-t border-rule pt-[clamp(1.5rem,3vh,2.25rem)] md:grid-cols-[minmax(0,1fr)_auto]" aria-labelledby="contact-label">
+		<div>
+			<h2 id="contact-label" class="text-[11px] uppercase leading-none tracking-[0.14em] text-muted">İletişim</h2>
+			<p class="mt-2 max-w-[30ch] text-[15px] leading-relaxed text-muted">{ note }</p>
+			<div class="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-2" x-data="{ copied: false }">
+				<a class="inline-block border-b border-transparent font-display text-[clamp(2rem,4.4vw,3.35rem)] leading-none tracking-[-0.025em] text-accent hover:border-accent" href={ safeHref("mailto:" + email) }>
+					{ email }<span class="inline-block -translate-y-[0.25em] text-[0.55em]" aria-hidden="true">↗</span>
+				</a>
+				<button type="button" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent" @click={ copyEmailExpr(email) }>
+					<span x-text="copied ? 'Kopyalandı' : 'Kopyala'">Kopyala</span>
+				</button>
+				<span class="sr-only" aria-live="polite" x-text="copied ? 'E-posta adresi kopyalandı' : ''"></span>
+			</div>
+		</div>
+		<nav class="flex flex-wrap items-center gap-4 text-[13px] md:justify-end" aria-label="Sosyal bağlantılar">
+			for _, link := range socials {
+				<a
+					class="border-b border-transparent py-1 hover:border-accent"
+					href={ safeHref(link.Href) }
+					if link.External {
+						target="_blank"
+						rel="noopener noreferrer"
+					}
+				>
+					{ link.Label } <span aria-hidden="true">↗</span>
+				</a>
+			}
+		</nav>
+	</section>
+}
+
+templ FooterRail(name string, year int) {
+	<footer class="border-t border-rule">
+		<div class="shell flex flex-wrap items-center justify-between gap-4 py-3.5 text-xs text-muted">
+			<p>© { strconv.Itoa(year) } { name }</p>
+			<a class="border-b border-transparent py-1 text-accent hover:border-accent" href="#main">Başa dön <span aria-hidden="true">↑</span></a>
+		</div>
+	</footer>
+}

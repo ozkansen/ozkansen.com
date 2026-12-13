@@ -11,9 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "ozkansen.com/internal/views/layout"
 
-// NotFound, bilinmeyen yollar için stil sistemiyle uyumlu 404 sayfası üretir.
-// chi'nin varsayılan NotFound handler'ı düz metin "404 page not found" dönerdi;
-// bu sayfa aynı HTTP semantiğini (404) korurken görsel bir hata deneyimi sunar.
+// NotFound, bilinmeyen yollar için aynı editoryal dilde markalı 404 sayfası üretir.
 func NotFound() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -43,13 +41,13 @@ func NotFound() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"text-center py-16 space-y-5\"><p class=\"text-6xl font-extrabold tracking-tight text-indigo-400\">404</p><h1 class=\"text-2xl font-bold\">Sayfa bulunamadı</h1><p class=\"text-slate-400\">Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.</p><a href=\"/\" class=\"inline-block px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-md text-sm font-semibold transition\">Anasayfaya Dön</a></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"shell py-24 text-center\"><p class=\"font-display text-[clamp(4rem,12vw,7rem)] leading-none text-accent\">404</p><h1 class=\"mt-4 font-display text-3xl\">Sayfa bulunamadı</h1><p class=\"mx-auto mt-3 max-w-[30rem] text-muted\">Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.</p><a class=\"mt-8 inline-block bg-accent px-5 py-3 text-sm text-canvas transition-colors hover:bg-accent-hover\" href=\"/\">Anasayfaya dön</a></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout.Base("Sayfa Bulunamadı").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout.Base("Sayfa Bulunamadı", "Aradığınız sayfa bulunamadı.", "Özkan Şen").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

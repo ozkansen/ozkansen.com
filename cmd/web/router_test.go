@@ -83,8 +83,15 @@ func TestRouterServesHome(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("durum = %d, beklenen %d", rec.Code, http.StatusOK)
 	}
-	if !strings.Contains(rec.Body.String(), "Merhaba") {
-		t.Errorf("anasayfa gövdesi beklenen içeriği taşımıyor")
+	body := rec.Body.String()
+	if !strings.Contains(body, "Yüksek trafikli") {
+		t.Errorf("anasayfa hero başlığını taşımıyor")
+	}
+	if !strings.Contains(body, "Tüm işler") {
+		t.Errorf("anasayfa devam sayfasını taşımıyor")
+	}
+	if !strings.Contains(body, "mailto:") {
+		t.Errorf("anasayfa iletişim bağlantısını taşımıyor")
 	}
 	// Güvenlik başlıkları tüm zincir boyunca korunmalı.
 	if rec.Header().Get("Content-Security-Policy") == "" {
