@@ -36,7 +36,7 @@ func newTestRouter(t *testing.T) (*chi.Mux, *bytes.Buffer) {
 
 	r, err := newRouter(logger, testStaticRoot(t), func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
-	}, nil, nil)
+	}, nil, nil, "http://localhost:8080")
 	if err != nil {
 		t.Fatalf("newRouter: %v", err)
 	}
@@ -104,6 +104,35 @@ func TestRouterServesHome(t *testing.T) {
 	}
 }
 
+func TestRouterServesFeeds(t *testing.T) {
+	r, _ := newTestRouter(t)
+
+	tests := []struct {
+		path        string
+		contentType string
+		contains    string
+	}{
+		{"/rss.xml", "application/rss+xml", "<rss"},
+		{"/sitemap.xml", "application/xml", "http://localhost:8080/projeler/kamu-api"},
+		{"/robots.txt", "text/plain", "Sitemap: http://localhost:8080/sitemap.xml"},
+	}
+
+	for _, test := range tests {
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, test.path, http.NoBody))
+		if rec.Code != http.StatusOK {
+			t.Errorf("%s durum = %d, beklenen 200", test.path, rec.Code)
+			continue
+		}
+		if got := rec.Header().Get("Content-Type"); !strings.Contains(got, test.contentType) {
+			t.Errorf("%s content-type = %q, beklenen %q", test.path, got, test.contentType)
+		}
+		if !strings.Contains(rec.Body.String(), test.contains) {
+			t.Errorf("%s gövdesi %q içermiyor", test.path, test.contains)
+		}
+	}
+}
+
 func TestRouterNotFoundUsesPage(t *testing.T) {
 	r, _ := newTestRouter(t)
 
@@ -135,7 +164,7 @@ func TestRouterMethodNotAllowed(t *testing.T) {
 func TestNewRouterFailsWithoutStaticDir(t *testing.T) {
 	if _, err := newRouter(slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)), "/var/tmp/ozkansen-yok-boyle-bir-dizin", func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
-	}, nil, nil); err == nil {
+	}, nil, nil, "http://localhost:8080"); err == nil {
 		t.Fatal("statik dizin yokken newRouter hata vermeli")
 	}
 }

@@ -45,7 +45,10 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 
 - `/` kapak + devam sayfası.
 - `/projeler/{slug}` ve `/yazilar/{slug}`: Markdown detay sayfaları, 404 fallback.
-- `/rss.xml`, `/sitemap.xml`, `/robots.txt` sonraki fazda.
+- `/rss.xml`: son 20 yayın.
+- `/sitemap.xml`: ana sayfa + yayınlanan proje/yazılar.
+- `/robots.txt`: admin kapalı, sitemap işaretli.
+- `SITE_URL` mutlak bağlantılar için kullanılır (üretimde `https://ozkansen.com`).
 
 ## Komutlar
 

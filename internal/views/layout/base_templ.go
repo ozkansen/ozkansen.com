@@ -85,7 +85,7 @@ func Base(title, description, name string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><meta name=\"twitter:card\" content=\"summary\"><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script></head><body class=\"flex min-h-svh flex-col bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#main\">İçeriğe geç</a>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><meta name=\"twitter:card\" content=\"summary\"><link rel=\"alternate\" type=\"application/rss+xml\" title=\"Özkan Şen — Yazılar\" href=\"/rss.xml\"><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script></head><body class=\"flex min-h-svh flex-col bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#main\">İçeriğe geç</a>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

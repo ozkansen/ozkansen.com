@@ -16,6 +16,7 @@ type Config struct {
 	AdminEmail    string
 	AdminPassword string
 	CookieSecure  bool
+	SiteURL       string
 }
 
 func (c Config) IsProduction() bool {
@@ -33,6 +34,7 @@ func Load() (Config, error) {
 		AdminEmail:    os.Getenv("ADMIN_EMAIL"),
 		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
 		CookieSecure:  getenv("APP_ENV", "development") == "production",
+		SiteURL:       getenv("SITE_URL", "http://localhost:8080"),
 	}
 
 	if raw := os.Getenv("RUN_MIGRATIONS"); raw != "" {

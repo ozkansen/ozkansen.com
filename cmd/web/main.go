@@ -18,6 +18,7 @@ import (
 	"ozkansen.com/internal/auth"
 	"ozkansen.com/internal/config"
 	"ozkansen.com/internal/db"
+	"ozkansen.com/internal/feeds"
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/httputil"
 	"ozkansen.com/internal/middleware"
@@ -38,7 +39,7 @@ const shutdownTimeout = 10 * time.Second
 // yapılır ki bu fonksiyon çevresel değişkene bağımlı olmasın.
 type homeProvider func(context.Context) (pages.HomeView, error)
 
-func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, adminApp *adminapp.App, content *home.Store) (*chi.Mux, error) {
+func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, adminApp *adminapp.App, content *home.Store, siteURL string) (*chi.Mux, error) {
 	r := chi.NewRouter()
 
 	// Middleware zinciri: stdlib uyumlu imza (func(http.Handler) http.Handler)
@@ -66,6 +67,9 @@ func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, ad
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
 	r.Get("/", homePageHandler(logger, homePage))
 	r.Get("/api/status", apiStatusHandler)
+	r.Get("/rss.xml", rssHandler(logger, content, siteURL))
+	r.Get("/sitemap.xml", sitemapHandler(logger, content, siteURL))
+	r.Get("/robots.txt", robotsHandler(siteURL))
 	if content != nil {
 		r.Get("/projeler/{slug}", projectPageHandler(logger, content))
 		r.Get("/yazilar/{slug}", postPageHandler(logger, content))
@@ -120,6 +124,90 @@ func postPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
 		}
 		templ.Handler(pages.PostDetail(post)).ServeHTTP(w, r)
 	}
+}
+
+func rssHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		posts := sampleRSSPosts()
+		if store != nil {
+			loaded, err := store.RSSPosts(r.Context(), 20)
+			if err != nil {
+				logger.Error("RSS yazıları yüklenemedi", slog.String("error", err.Error()))
+				http.Error(w, "RSS üretilemedi", http.StatusInternalServerError)
+				return
+			}
+			posts = loaded
+		}
+
+		body, err := feeds.RSS(siteURL, posts)
+		if err != nil {
+			logger.Error("RSS üretilemedi", slog.String("error", err.Error()))
+			http.Error(w, "RSS üretilemedi", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/rss+xml; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		_, _ = w.Write(body)
+	}
+}
+
+func sitemapHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		items := sampleSitemapItems()
+		if store != nil {
+			loaded, err := store.SitemapItems(r.Context())
+			if err != nil {
+				logger.Error("Sitemap yüklenemedi", slog.String("error", err.Error()))
+				http.Error(w, "Sitemap üretilemedi", http.StatusInternalServerError)
+				return
+			}
+			items = loaded
+		}
+
+		body, err := feeds.Sitemap(siteURL, items)
+		if err != nil {
+			logger.Error("Sitemap üretilemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sitemap üretilemedi", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		_, _ = w.Write(body)
+	}
+}
+
+func robotsHandler(siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte(feeds.Robots(siteURL)))
+	}
+}
+
+func sampleRSSPosts() []home.PostDetail {
+	sample := home.Sample()
+	posts := make([]home.PostDetail, 0, len(sample.Posts))
+	for _, post := range sample.Posts {
+		published := post.PublishedAt
+		posts = append(posts, home.PostDetail{
+			Slug:        post.Slug,
+			Title:       post.Title,
+			Excerpt:     post.Excerpt,
+			PublishedAt: &published,
+		})
+	}
+	return posts
+}
+
+func sampleSitemapItems() []home.SitemapItem {
+	sample := home.Sample()
+	items := make([]home.SitemapItem, 0, len(sample.Works)+len(sample.Posts))
+	for _, work := range sample.Works {
+		items = append(items, home.SitemapItem{Path: "/projeler/" + work.Slug})
+	}
+	for _, post := range sample.Posts {
+		items = append(items, home.SitemapItem{Path: "/yazilar/" + post.Slug, LastMod: post.PublishedAt})
+	}
+	return items
 }
 
 func main() {
@@ -205,7 +293,7 @@ func main() {
 		logger.Warn("DATABASE_URL yok; örnek içerik kullanılıyor")
 	}
 
-	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp, contentStore)
+	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp, contentStore, cfg.SiteURL)
 	if err != nil {
 		logger.Error("Router kurulamadı (statik varlıklar yüklenemedi)", slog.String("error", err.Error()))
 		os.Exit(1)
