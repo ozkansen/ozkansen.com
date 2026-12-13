@@ -1,0 +1,61 @@
+package admin
+
+templ Login(email, errorMessage, csrfToken string) {
+	<!DOCTYPE html>
+	<html lang="tr">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<meta name="description" content="ozkansen.com yönetim paneli girişi."/>
+			<title>Giriş · Yönetim</title>
+			<link rel="preload" href="/static/fonts/newsreader-400-normal.woff" as="font" type="font/woff" crossorigin="anonymous"/>
+			<link rel="preload" href="/static/fonts/inter-400.woff" as="font" type="font/woff" crossorigin="anonymous"/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="min-h-svh bg-canvas font-sans text-ink antialiased">
+			<main class="mx-auto grid min-h-svh w-full max-w-[420px] content-center px-5 py-12">
+				<div class="border-y border-rule py-9">
+					<div class="flex items-baseline justify-between gap-4">
+						<p class="font-display text-lg leading-none">Özkan Şen</p>
+						<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Yönetim</p>
+					</div>
+					<h1 class="mt-8 font-display text-3xl leading-tight">Giriş</h1>
+					<p class="mt-2 text-sm text-muted">Devam etmek için yönetici hesabınla giriş yap.</p>
+
+					if errorMessage != "" {
+						<div class="mt-5 border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+					}
+
+					<form method="post" action="/admin/giris" class="mt-6 space-y-4">
+						<input type="hidden" name="_csrf" value={ csrfToken }/>
+						<label class="block">
+							<span class="text-[11px] uppercase tracking-[0.14em] text-muted">E-posta</span>
+							<input
+								class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent"
+								type="email"
+								name="email"
+								value={ email }
+								autocomplete="username"
+								required
+							/>
+						</label>
+						<label class="block">
+							<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Şifre</span>
+							<input
+								class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent"
+								type="password"
+								name="password"
+								autocomplete="current-password"
+								required
+							/>
+						</label>
+						<button type="submit" class="w-full bg-accent px-4 py-2.5 text-sm text-canvas transition-colors hover:bg-accent-hover">Giriş yap</button>
+					</form>
+
+					<a class="mt-6 inline-block text-xs text-muted hover:text-accent" href="/">← Siteye dön</a>
+				</div>
+			</main>
+		</body>
+	</html>
+}

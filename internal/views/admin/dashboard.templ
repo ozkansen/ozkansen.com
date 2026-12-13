@@ -1,0 +1,38 @@
+package admin
+
+import (
+	"strconv"
+)
+
+templ Dashboard(userEmail, csrfToken string, projectCount, postCount, featuredCount int) {
+	@Base("Genel Bakış", "dashboard", userEmail, csrfToken) {
+		<header class="max-w-[760px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Yönetim</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">Genel Bakış</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Ana sayfa, işler ve yazılar tek yerden. Yayınlanan içerik siteye anında yansır.</p>
+		</header>
+
+		<section class="mt-10 grid grid-cols-1 gap-6 border-t border-rule pt-6 sm:grid-cols-3" aria-label="İçerik sayaçları">
+			<div>
+				<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Projeler</p>
+				<p class="mt-1 font-display text-5xl leading-none">{ strconv.Itoa(projectCount) }</p>
+			</div>
+			<div>
+				<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Yazılar</p>
+				<p class="mt-1 font-display text-5xl leading-none">{ strconv.Itoa(postCount) }</p>
+			</div>
+			<div>
+				<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Öne çıkan iş</p>
+				<p class="mt-1 font-display text-5xl leading-none">{ strconv.Itoa(featuredCount) }</p>
+			</div>
+		</section>
+
+		<section class="mt-10 border-t border-rule pt-6">
+			<h2 class="font-display text-xl">Hızlı işler</h2>
+			<div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+				<a class="border-b border-transparent text-accent hover:border-accent" href="/admin/ana-sayfa">Ana sayfayı düzenle →</a>
+				<a class="border-b border-transparent text-muted hover:border-rule-strong hover:text-ink" href="/" target="_blank" rel="noopener">Siteyi gör ↗</a>
+			</div>
+		</section>
+	}
+}

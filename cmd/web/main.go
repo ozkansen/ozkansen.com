@@ -13,7 +13,9 @@ import (
 	"github.com/a-h/templ"
 	"github.com/go-chi/chi/v5"
 
+	adminapp "ozkansen.com/internal/admin"
 	"ozkansen.com/internal/assets"
+	"ozkansen.com/internal/auth"
 	"ozkansen.com/internal/config"
 	"ozkansen.com/internal/db"
 	"ozkansen.com/internal/home"
@@ -36,7 +38,7 @@ const shutdownTimeout = 10 * time.Second
 // yapılır ki bu fonksiyon çevresel değişkene bağımlı olmasın.
 type homeProvider func(context.Context) (pages.HomeView, error)
 
-func newRouter(logger *slog.Logger, staticRoot string, home homeProvider) (*chi.Mux, error) {
+func newRouter(logger *slog.Logger, staticRoot string, home homeProvider, adminApp *adminapp.App) (*chi.Mux, error) {
 	r := chi.NewRouter()
 
 	// Middleware zinciri: stdlib uyumlu imza (func(http.Handler) http.Handler)
@@ -64,6 +66,9 @@ func newRouter(logger *slog.Logger, staticRoot string, home homeProvider) (*chi.
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
 	r.Get("/", homePageHandler(logger, home))
 	r.Get("/api/status", apiStatusHandler)
+	if adminApp != nil {
+		adminApp.Mount(r)
+	}
 	r.NotFound(templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP)
 
 	return r, nil
@@ -96,6 +101,7 @@ func main() {
 	provider := homeProvider(func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
 	})
+	var adminApp *adminapp.App
 
 	if cfg.DatabaseURL != "" {
 		startupCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -138,12 +144,28 @@ func main() {
 			}
 			return pages.HomeViewFrom(content), nil
 		}
+
+		users := auth.NewStore(pool)
+		created, err := auth.Bootstrap(startupCtx, users, cfg.AdminEmail, cfg.AdminPassword)
+		if err != nil {
+			cancel()
+			logger.Error("Yönetici oluşturulamadı", slog.String("error", err.Error()))
+			os.Exit(1)
+		}
+		if created {
+			logger.Info("İlk yönetici oluşturuldu", slog.String("email", auth.NormalizeEmail(cfg.AdminEmail)))
+		}
+		if count, err := users.Count(startupCtx); err == nil && count == 0 {
+			logger.Warn("Yönetici kullanıcısı yok; ADMIN_EMAIL ve ADMIN_PASSWORD ile ilk kullanıcıyı oluşturun")
+		}
+
+		adminApp = adminapp.New(logger, auth.NewSessionManager(pool, cfg.CookieSecure), users, store)
 		cancel()
 	} else {
 		logger.Warn("DATABASE_URL yok; örnek içerik kullanılıyor")
 	}
 
-	r, err := newRouter(logger, cfg.StaticDir, provider)
+	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp)
 	if err != nil {
 		logger.Error("Router kurulamadı (statik varlıklar yüklenemedi)", slog.String("error", err.Error()))
 		os.Exit(1)

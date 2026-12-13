@@ -1,0 +1,24 @@
+package admin
+
+templ TextField(label, name, value string) {
+	<label class="block">
+		<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ label }</span>
+		<input
+			class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent"
+			type="text"
+			name={ name }
+			value={ value }
+		/>
+	</label>
+}
+
+templ TextArea(label, name, value string, rows int) {
+	<label class="block">
+		<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ label }</span>
+		<textarea
+			class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 text-sm leading-relaxed focus:border-accent"
+			name={ name }
+			rows={ rows }
+		>{ value }</textarea>
+	</label>
+}

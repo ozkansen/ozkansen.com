@@ -1,0 +1,233 @@
+package admin
+
+import (
+	"fmt"
+	"strconv"
+
+	"ozkansen.com/internal/home"
+)
+
+templ HomeEditor(userEmail, csrfToken string, content home.Home, projects []home.ProjectRow, posts []home.PostRow, saved bool, errorMessage string) {
+	@Base("Ana Sayfa", "home", userEmail, csrfToken) {
+		<header class="max-w-[820px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">Ana Sayfa</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Kapak, şu an, deneyim ve iletişim metinleri. Kaydettiğinde site anında güncellenir.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[820px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+
+		<form
+			class="mt-10 max-w-[820px]"
+			method="post"
+			action="/admin/ana-sayfa"
+			hx-post="/admin/ana-sayfa"
+			hx-target="#save-status"
+			hx-swap="innerHTML"
+			x-data="{ dirty: false }"
+			@input="dirty = true"
+			@change="dirty = true"
+			@beforeunload.window="if (dirty) { $event.preventDefault(); $event.returnValue = '' }"
+			x-on:htmx:after:request="dirty = false"
+		>
+			<input type="hidden" name="_csrf" value={ csrfToken }/>
+
+			<section class="border-t border-rule pt-5">
+				<h2 class="font-display text-xl">Kimlik</h2>
+				<div class="mt-4 grid gap-4 sm:grid-cols-2">
+					@TextField("Ad", "name", content.Name)
+					@TextField("SEO başlığı", "seo_title", content.SEOTitle)
+					<div class="sm:col-span-2">
+						@TextArea("SEO açıklaması", "seo_description", content.SEODescription, 2)
+					</div>
+				</div>
+			</section>
+
+			<section class="mt-8 border-t border-rule pt-5">
+				<h2 class="font-display text-xl">Kapak</h2>
+				<div class="mt-4 grid gap-4 sm:grid-cols-2">
+					@TextField("Üst etiket — sol", "folio_left", content.FolioLeft)
+					@TextField("Üst etiket — sağ", "folio_right", content.FolioRight)
+				</div>
+
+				<fieldset class="mt-5">
+					<legend class="text-[11px] uppercase tracking-[0.14em] text-muted">Hero satırları</legend>
+					<div class="mt-2 space-y-3">
+						for i, line := range content.HeroLines {
+							<div class="grid gap-3 sm:grid-cols-[1fr_1fr]">
+								@TextField(fmt.Sprintf("Satır %d", i+1), fmt.Sprintf("hero_text_%d", i+1), line.Text)
+								@TextField("Vurgu (italik)", fmt.Sprintf("hero_emphasis_%d", i+1), line.Emphasis)
+							</div>
+						}
+					</div>
+				</fieldset>
+
+				<div class="mt-5 space-y-4">
+					@TextArea("Standfirst", "standfirst", content.Standfirst, 3)
+					@TextArea("Hakkımda notu", "about", content.About, 3)
+					@TextField("Hakkımda bağlantı etiketi", "about_link_label", content.AboutLinkLabel)
+				</div>
+			</section>
+
+			<section class="mt-8 border-t border-rule pt-5">
+				<h2 class="font-display text-xl">Şu an</h2>
+				<div class="mt-4 grid gap-4 sm:grid-cols-[1fr_1.4fr_1.4fr]">
+					@TextField("Etiket", "status_label", content.StatusLabel)
+					@TextField("Ana satır", "status_main", content.StatusMain)
+					@TextField("Meta satır", "status_meta", content.StatusMeta)
+				</div>
+			</section>
+
+			<section class="mt-8 border-t border-rule pt-5">
+				<h2 class="font-display text-xl">Devam sayfası</h2>
+				<div class="mt-4 grid gap-4 sm:grid-cols-2">
+					@TextField("Üst etiket — sol", "continuation_folio_left", content.ContinuationFolioLeft)
+					@TextField("Üst etiket — sağ", "continuation_folio_right", content.ContinuationFolioRight)
+				</div>
+				<div class="mt-4 grid gap-4 sm:grid-cols-[1fr_10rem]">
+					@TextField("Deneyim notu", "experience_note", content.ExperienceNote)
+					@TextField("Deneyim sayacı", "experience_count", content.ExperienceCount)
+				</div>
+				<fieldset class="mt-5">
+					<legend class="text-[11px] uppercase tracking-[0.14em] text-muted">Deneyim satırları</legend>
+					<div class="mt-2 space-y-3">
+						for i, item := range content.Experience {
+							<div class="grid gap-3 sm:grid-cols-[1fr_2fr]">
+								@TextField("Etiket", fmt.Sprintf("experience_label_%d", i+1), item.Label)
+								@TextField("Değer", fmt.Sprintf("experience_value_%d", i+1), item.Value)
+							</div>
+						}
+					</div>
+				</fieldset>
+			</section>
+
+			<section class="mt-8 border-t border-rule pt-5">
+				<h2 class="font-display text-xl">İletişim</h2>
+				<div class="mt-4 grid gap-4 sm:grid-cols-2">
+					@TextField("Davet cümlesi", "contact_note", content.ContactNote)
+					@TextField("E-posta", "email", content.Email)
+				</div>
+				<fieldset class="mt-5">
+					<legend class="text-[11px] uppercase tracking-[0.14em] text-muted">Sosyal bağlantılar</legend>
+					<div class="mt-2 space-y-3">
+						for i, link := range content.Socials {
+							<div class="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
+								@TextField("Etiket", fmt.Sprintf("social_label_%d", i+1), link.Label)
+								@TextField("URL", fmt.Sprintf("social_href_%d", i+1), link.Href)
+								<label class="flex items-center gap-2 pb-2.5 text-xs text-muted">
+									<input class="h-3.5 w-3.5 accent-accent" type="checkbox" name={ fmt.Sprintf("social_external_%d", i+1) } checked?={ link.External }/>
+									Dış bağlantı
+								</label>
+							</div>
+						}
+					</div>
+				</fieldset>
+			</section>
+
+			<div class="sticky bottom-0 z-10 mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-canvas py-3">
+				<p class="text-xs text-muted">
+					<span x-show="dirty" x-cloak>Kaydedilmemiş değişiklikler</span>
+					<span x-show="!dirty">Tüm değişiklikler kaydedildi</span>
+				</p>
+				<div class="flex items-center gap-4">
+					<div id="save-status" aria-live="polite">
+						@SaveStatus(saved, "")
+					</div>
+					<button type="submit" class="bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover">Kaydet</button>
+				</div>
+			</div>
+		</form>
+
+		<section class="mt-14 max-w-[980px] border-t border-rule pt-6" aria-labelledby="projects-heading">
+			<div class="flex flex-wrap items-baseline justify-between gap-3">
+				<h2 id="projects-heading" class="font-display text-2xl">Projeler</h2>
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ strconv.Itoa(len(projects)) } kayıt</span>
+			</div>
+			<p class="mt-1 text-sm text-muted">Ana sayfadaki iş sırası: öne çıkanlar, sıra numarası ve yayın durumu.</p>
+
+			<div class="mt-4 overflow-x-auto">
+				<table class="w-full min-w-[680px] border-collapse text-left text-sm">
+					<thead>
+						<tr class="border-b border-rule text-[11px] uppercase tracking-[0.12em] text-muted">
+							<th class="py-2 pr-4 font-medium">Proje</th>
+							<th class="py-2 pr-4 font-medium">Yıl</th>
+							<th class="py-2 font-medium">Düzenle</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, project := range projects {
+							<tr class="border-b border-rule align-top">
+								<td class="py-3 pr-4">
+									<span class="block font-medium">{ project.Title }</span>
+									<span class="text-xs text-muted">/{ project.Slug }</span>
+								</td>
+								<td class="py-3 pr-4 text-muted">
+									if project.Year > 0 {
+										{ strconv.Itoa(project.Year) }
+									} else {
+										—
+									}
+								</td>
+								<td class="py-3">
+									@ProjectRowForm(csrfToken, project, false)
+								</td>
+							</tr>
+						}
+						if len(projects) == 0 {
+							<tr>
+								<td class="py-4 text-muted" colspan="3">Henüz proje yok.</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="mt-12 max-w-[980px] border-t border-rule pt-6" aria-labelledby="posts-heading">
+			<div class="flex flex-wrap items-baseline justify-between gap-3">
+				<h2 id="posts-heading" class="font-display text-2xl">Yazılar</h2>
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">{ strconv.Itoa(len(posts)) } kayıt</span>
+			</div>
+			<p class="mt-1 text-sm text-muted">Yayınlanan yazılar ana sayfada en yeni dört tanesiyle görünür.</p>
+
+			<div class="mt-4 overflow-x-auto">
+				<table class="w-full min-w-[680px] border-collapse text-left text-sm">
+					<thead>
+						<tr class="border-b border-rule text-[11px] uppercase tracking-[0.12em] text-muted">
+							<th class="py-2 pr-4 font-medium">Yazı</th>
+							<th class="py-2 pr-4 font-medium">Tarih</th>
+							<th class="py-2 font-medium">Durum</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, post := range posts {
+							<tr class="border-b border-rule align-top">
+								<td class="py-3 pr-4">
+									<span class="block font-medium">{ post.Title }</span>
+									<span class="text-xs text-muted">/{ post.Slug }</span>
+								</td>
+								<td class="py-3 pr-4 text-muted">
+									if post.PublishedAt != nil {
+										{ home.DateLabel(*post.PublishedAt) }
+									} else {
+										—
+									}
+								</td>
+								<td class="py-3">
+									@PostStatusForm(csrfToken, post)
+								</td>
+							</tr>
+						}
+						if len(posts) == 0 {
+							<tr>
+								<td class="py-4 text-muted" colspan="3">Henüz yazı yok.</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	}
+}

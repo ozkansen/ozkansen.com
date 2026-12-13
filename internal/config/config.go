@@ -13,6 +13,9 @@ type Config struct {
 	DatabaseURL   string
 	StaticDir     string
 	RunMigrations bool
+	AdminEmail    string
+	AdminPassword string
+	CookieSecure  bool
 }
 
 func (c Config) IsProduction() bool {
@@ -27,6 +30,9 @@ func Load() (Config, error) {
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		StaticDir:     getenv("STATIC_DIR", "./static"),
 		RunMigrations: true,
+		AdminEmail:    os.Getenv("ADMIN_EMAIL"),
+		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
+		CookieSecure:  getenv("APP_ENV", "development") == "production",
 	}
 
 	if raw := os.Getenv("RUN_MIGRATIONS"); raw != "" {
@@ -35,6 +41,14 @@ func Load() (Config, error) {
 			return Config{}, fmt.Errorf("RUN_MIGRATIONS: %w", err)
 		}
 		cfg.RunMigrations = value
+	}
+
+	if raw := os.Getenv("COOKIE_SECURE"); raw != "" {
+		value, err := strconv.ParseBool(raw)
+		if err != nil {
+			return Config{}, fmt.Errorf("COOKIE_SECURE: %w", err)
+		}
+		cfg.CookieSecure = value
 	}
 
 	if cfg.IsProduction() && cfg.DatabaseURL == "" {

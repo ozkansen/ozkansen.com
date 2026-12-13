@@ -18,6 +18,8 @@ make dev            # templ + tailwind + air
 
 `http://localhost:8080`
 
+`http://localhost:8080/admin` — ilk açılışta `ADMIN_EMAIL` / `ADMIN_PASSWORD` ile yönetici oluşur. Örnek `.env` bilgileri: `ozkan@example.com` / `change-me-please-123`. Üretimde değiştir.
+
 `DATABASE_URL` boş bırakılırsa geliştirmede örnek içerikle çalışır; üretimde zorunludur.
 
 ## İçerik modeli
@@ -27,7 +29,15 @@ make dev            # templ + tailwind + air
 - `posts`: yayınlanan yazılar; en yeni 4.
 - Migration'lar `internal/db/migrations` altında gömülüdür ve boot'ta uygulanır (`RUN_MIGRATIONS`).
 
-Seed, `internal/home.Sample()` içeriğini kullanır. Yeni içerik için `cmd/seed` yerine ileride admin paneli (htmx) eklenecek.
+Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admin/ana-sayfa` üzerinden yapılır.
+
+## Yönetim
+
+- `/admin/giris`: e-posta + şifre; argon2id hash, PostgreSQL oturumu, CSRF ve 5/15dk giriş sınırı.
+- `/admin`: proje/yazı sayaçları.
+- `/admin/ana-sayfa`: kapak, şu an, hakkımda, deneyim ve iletişim metinleri; proje sırası/öne çıkarma/yayın ve yazı yayın durumu.
+- Kaydetmeler htmx ile yerinde; formda kaydedilmemiş değişiklik uyarısı Alpine ile.
+- Üretimde `__Host-session`, `Secure` ve `HttpOnly` çerez; `COOKIE_SECURE=true`.
 
 ## Komutlar
 

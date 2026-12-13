@@ -1,0 +1,58 @@
+package admin
+
+import (
+	"strconv"
+
+	"ozkansen.com/internal/home"
+)
+
+templ SaveStatus(saved bool, message string) {
+	if saved {
+		<span class="text-xs text-accent">Kaydedildi</span>
+	} else if message != "" {
+		<span class="text-xs text-danger" role="alert">{ message }</span>
+	}
+}
+
+templ ProjectRowForm(csrfToken string, project home.ProjectRow, saved bool) {
+	<form method="post" action={ "/admin/projeler/" + project.ID } hx-post={ "/admin/projeler/" + project.ID } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+		<input type="hidden" name="_csrf" value={ csrfToken }/>
+		<label class="flex items-center gap-1.5 text-muted">
+			<input class="h-3.5 w-3.5 accent-accent" type="checkbox" name="featured" checked?={ project.Featured }/>
+			Öne çıkar
+		</label>
+		<label class="flex items-center gap-1.5 text-muted">
+			<input class="w-14 border border-rule bg-canvas px-1.5 py-1 text-center text-xs focus:border-accent" type="number" name="sort_order" value={ strconv.Itoa(project.SortOrder) } min="0" max="999"/>
+			Sıra
+		</label>
+		<label class="flex items-center gap-1.5 text-muted">
+			<input class="h-3.5 w-3.5 accent-accent" type="checkbox" name="published" checked?={ project.Published }/>
+			Yayında
+		</label>
+		<button type="submit" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent">Kaydet</button>
+		if saved {
+			<span class="text-accent">Kaydedildi</span>
+		}
+	</form>
+}
+
+templ PostStatusForm(csrfToken string, post home.PostRow) {
+	<form method="post" action={ "/admin/yazilar/" + post.ID } hx-post={ "/admin/yazilar/" + post.ID } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-3">
+		<input type="hidden" name="_csrf" value={ csrfToken }/>
+		<input type="hidden" name="status" value={ nextPostStatus(post.Status) }/>
+		@PostStatusBadge(post.Status)
+		<button type="submit" class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent">{ nextPostLabel(post.Status) }</button>
+	</form>
+}
+
+templ PostStatusBadge(status string) {
+	if status == "published" {
+		<span class="border border-accent px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-accent">Yayında</span>
+	} else {
+		<span class="border border-rule-strong px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-muted">Taslak</span>
+	}
+}
+
+templ ErrorFragment(message string) {
+	<span class="text-xs text-danger" role="alert">{ message }</span>
+}
