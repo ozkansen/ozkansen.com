@@ -45,10 +45,19 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 
 - `/` kapak + devam sayfası.
 - `/projeler/{slug}` ve `/yazilar/{slug}`: Markdown detay sayfaları, 404 fallback.
+- `/hakkimda`: panelden düzenlenen Markdown biyografi.
 - `/rss.xml`: son 20 yayın.
-- `/sitemap.xml`: ana sayfa + yayınlanan proje/yazılar.
+- `/sitemap.xml`: ana sayfa + hakkımda + yayınlanan proje/yazılar.
 - `/robots.txt`: admin kapalı, sitemap işaretli.
+- `/llms.txt`: AI ajanları için özet + bağlantı listesi.
 - `SITE_URL` mutlak bağlantılar için kullanılır (üretimde `https://ozkansen.com`).
+
+## SEO
+
+- Her public sayfada canonical, OG/Twitter, `og:image`.
+- JSON-LD: ana sayfada `Person` + `WebSite`; yazıda `BlogPosting`; projede `CreativeWork`; detaylarda `BreadcrumbList`.
+- `/admin/ana-sayfa` içinden düzenlenebilir: OG görseli URL’si, Google/Bing doğrulama kodları ve Hakkımda sayfası Markdown’ı.
+- Varsayılan OG görseli: `static/img/og-default.png` (1200×630).
 
 ## Komutlar
 

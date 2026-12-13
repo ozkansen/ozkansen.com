@@ -4,7 +4,12 @@ import "ozkansen.com/internal/views/layout"
 
 // NotFound, bilinmeyen yollar için aynı editoryal dilde markalı 404 sayfası üretir.
 templ NotFound() {
-	@layout.Base("Sayfa Bulunamadı", "Aradığınız sayfa bulunamadı.", "Özkan Şen") {
+	@layout.Base(layout.Meta{
+		Title:       "Sayfa Bulunamadı — Özkan Şen",
+		Description: "Aradığınız sayfa bulunamadı.",
+		Name:        "Özkan Şen",
+		NoIndex:     true,
+	}) {
 		<section class="shell py-24 text-center">
 			<p class="font-display text-[clamp(4rem,12vw,7rem)] leading-none text-accent">404</p>
 			<h1 class="mt-4 font-display text-3xl">Sayfa bulunamadı</h1>

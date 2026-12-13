@@ -30,10 +30,27 @@ func Sample() Home {
 			{Label: "Süre", Value: "7+ yıl"},
 			{Label: "Stack", Value: "Go · PostgreSQL · Linux"},
 		},
-		ExperienceNote:  "Dağıtık sistemler, kimlik doğrulama ve güvenlik altyapıları.",
-		ExperienceCount: "7+",
-		ContactNote:     "Bir sistem, bir yazı ya da sadece merhaba.",
-		Email:           "merhaba@ozkansen.com",
+		ExperienceNote:     "Dağıtık sistemler, kimlik doğrulama ve güvenlik altyapıları.",
+		ExperienceCount:    "7+",
+		ContactNote:        "Bir sistem, bir yazı ya da sadece merhaba.",
+		Email:              "merhaba@ozkansen.com",
+		OGImageURL:         "/static/img/og-default.png",
+		GoogleVerification: "",
+		BingVerification:   "",
+		AboutPageMD: `Yedi yılı aşkın süredir dağıtık sistemler, kimlik doğrulama ve güvenlik altyapıları kuruyorum. İşin merkezinde her zaman aynı soru var: bu sistem, yük altında ve sınırları belirsizken de sakin kalabilir mi?
+
+## Nasıl çalışırım
+
+- Önce sınırları çizerim: hangi veri kimin sorumluluğunda, hangi karar nerede verilmeli?
+- Sonra en küçük doğru çözümü kurarım; erken soyutlama yerine ölçülebilir sadeleştirme.
+- Hatayı görünür kılarım: log, metrik ve izler aynı bağlamda okunmalı.
+- Yazıyı da kod kadar ciddiye alırım; okunmayan bir karar, verilmemiş bir karardır.
+
+## Şu an
+
+Savunma sanayiinde backend sistemleri kuruyorum. Go, PostgreSQL ve Linux ana çalışma alanım; kimlik doğrulama ve gözlemlenebilirlik en çok eğildiğim başlıklar.
+
+Bu sayfa bir CV değil; seçilmiş işlerin, yazıların ve yaklaşımın kısa bir dosyası.`,
 		Socials: []Social{
 			{Label: "GitHub", Href: "https://github.com/ozkansen", External: true},
 			{Label: "LinkedIn", Href: "https://www.linkedin.com/in/ozkansen", External: true},

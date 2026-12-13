@@ -3,12 +3,24 @@ package pages
 import (
 	"fmt"
 
+	"ozkansen.com/internal/seo"
 	"ozkansen.com/internal/views/layout"
 	"ozkansen.com/internal/views/ui"
 )
 
 templ Home(v HomeView) {
-	@layout.Base(v.SEOTitle, v.SEODescription, v.Name) {
+	@layout.Base(layout.Meta{
+		Title:              v.SEOTitle,
+		Description:        v.SEODescription,
+		Name:               v.Name,
+		Canonical:          absoluteURL(v.SiteURL, "/"),
+		OGImage:            absoluteURL(v.SiteURL, v.OGImage),
+		OGType:             "website",
+		GoogleVerification: v.GoogleVerification,
+		BingVerification:   v.BingVerification,
+	}) {
+		@seo.JSONLD(seo.Person(v.Name, absoluteURL(v.SiteURL, "/"), v.SEODescription, v.SameAs))
+		@seo.JSONLD(seo.WebSite(v.Name, absoluteURL(v.SiteURL, "/"), v.SEODescription))
 		<section class="shell grid grid-cols-1 gap-y-10 py-[clamp(1.5rem,4vh,2.75rem)] md:min-h-[min(calc(100svh_-_4.0625rem),860px)] md:grid-cols-12 md:gap-x-8">
 			<section class="flex min-w-0 flex-col md:col-span-8" aria-labelledby="hero-title">
 				<div class="flex items-baseline justify-between gap-4 border-b border-rule pb-3 text-[11px] uppercase tracking-[0.14em] text-muted">
@@ -19,7 +31,7 @@ templ Home(v HomeView) {
 				<div id="hakkimda" class="mt-6 max-w-[34rem] border-t border-rule pt-4">
 					<span class="text-[11px] uppercase leading-tight tracking-[0.14em] text-muted">Hakkımda</span>
 					<p class="mt-2 text-[13px] leading-relaxed text-muted">{ v.About }</p>
-					<a class="mt-3 inline-block border-b border-transparent text-[11px] uppercase tracking-[0.06em] text-accent hover:border-accent" href="#hakkimda">
+					<a class="mt-3 inline-block border-b border-transparent text-[11px] uppercase tracking-[0.06em] text-accent hover:border-accent" href="/hakkimda">
 						{ v.AboutLinkLabel } <span aria-hidden="true">↗</span>
 					</a>
 				</div>

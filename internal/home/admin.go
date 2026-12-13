@@ -120,6 +120,10 @@ UPDATE homepage SET
     contact_note = $18,
     email = $19,
     socials = $20::jsonb,
+    og_image_url = $21,
+    google_site_verification = $22,
+    bing_site_verification = $23,
+    about_page_md = $24,
     updated_at = now()
 WHERE id = 1`,
 		h.Name,
@@ -142,6 +146,10 @@ WHERE id = 1`,
 		h.ContactNote,
 		h.Email,
 		string(socialsRaw),
+		h.OGImageURL,
+		h.GoogleVerification,
+		h.BingVerification,
+		h.AboutPageMD,
 	)
 	if err != nil {
 		return fmt.Errorf("homepage güncellemesi: %w", err)

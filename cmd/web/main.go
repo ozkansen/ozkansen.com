@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -67,12 +68,14 @@ func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, ad
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
 	r.Get("/", homePageHandler(logger, homePage))
 	r.Get("/api/status", apiStatusHandler)
+	r.Get("/hakkimda", aboutPageHandler(logger, homePage))
 	r.Get("/rss.xml", rssHandler(logger, content, siteURL))
 	r.Get("/sitemap.xml", sitemapHandler(logger, content, siteURL))
 	r.Get("/robots.txt", robotsHandler(siteURL))
+	r.Get("/llms.txt", llmsHandler(logger, homePage, siteURL))
 	if content != nil {
-		r.Get("/projeler/{slug}", projectPageHandler(logger, content))
-		r.Get("/yazilar/{slug}", postPageHandler(logger, content))
+		r.Get("/projeler/{slug}", projectPageHandler(logger, content, siteURL))
+		r.Get("/yazilar/{slug}", postPageHandler(logger, content, siteURL))
 	}
 	if adminApp != nil {
 		adminApp.Mount(r)
@@ -94,7 +97,7 @@ func homePageHandler(logger *slog.Logger, provider homeProvider) http.HandlerFun
 	}
 }
 
-func projectPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
+func projectPageHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		project, err := store.ProjectBySlug(r.Context(), chi.URLParam(r, "slug"))
 		if errors.Is(err, home.ErrNotFound) {
@@ -106,11 +109,12 @@ func projectPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc
 			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
 			return
 		}
-		templ.Handler(pages.ProjectDetail(project)).ServeHTTP(w, r)
+		site, _ := store.SiteMeta(r.Context())
+		templ.Handler(pages.ProjectDetail(project, pages.ProjectMeta(project, site, siteURL))).ServeHTTP(w, r)
 	}
 }
 
-func postPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
+func postPageHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		post, err := store.PostBySlug(r.Context(), chi.URLParam(r, "slug"))
 		if errors.Is(err, home.ErrNotFound) {
@@ -122,7 +126,56 @@ func postPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
 			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
 			return
 		}
-		templ.Handler(pages.PostDetail(post)).ServeHTTP(w, r)
+		site, _ := store.SiteMeta(r.Context())
+		templ.Handler(pages.PostDetail(post, pages.PostMeta(post, site, siteURL))).ServeHTTP(w, r)
+	}
+}
+
+func aboutPageHandler(logger *slog.Logger, provider homeProvider) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		view, err := provider(r.Context())
+		if err != nil {
+			logger.Error("Hakkımda yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		templ.Handler(pages.About(view, pages.AboutMeta(view))).ServeHTTP(w, r)
+	}
+}
+
+func llmsHandler(logger *slog.Logger, provider homeProvider, siteURL string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		view, err := provider(r.Context())
+		if err != nil {
+			logger.Error("llms.txt yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "llms.txt üretilemedi", http.StatusInternalServerError)
+			return
+		}
+		base := strings.TrimRight(siteURL, "/")
+
+		var builder strings.Builder
+		builder.WriteString("# " + view.Name + "\n\n")
+		builder.WriteString("> " + view.SEODescription + "\n\n")
+		builder.WriteString("## Sayfalar\n\n")
+		builder.WriteString("- [Ana sayfa](" + base + "/)\n")
+		builder.WriteString("- [Hakkımda](" + base + "/hakkimda)\n\n")
+		if len(view.Works) > 0 {
+			builder.WriteString("## Projeler\n\n")
+			for _, work := range view.Works {
+				builder.WriteString("- [" + work.Title + "](" + base + work.Href + "): " + work.Summary + "\n")
+			}
+			builder.WriteString("\n")
+		}
+		if len(view.Posts) > 0 {
+			builder.WriteString("## Yazılar\n\n")
+			for _, post := range view.Posts {
+				builder.WriteString("- [" + post.Title + "](" + base + post.Href + "): " + post.DateLabel + "\n")
+			}
+		}
+
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		_, _ = w.Write([]byte(builder.String()))
 	}
 }
 
@@ -153,7 +206,7 @@ func rssHandler(logger *slog.Logger, store *home.Store, siteURL string) http.Han
 
 func sitemapHandler(logger *slog.Logger, store *home.Store, siteURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		items := sampleSitemapItems()
+		items := append(sampleSitemapItems(), home.SitemapItem{Path: "/hakkimda"})
 		if store != nil {
 			loaded, err := store.SitemapItems(r.Context())
 			if err != nil {
@@ -161,7 +214,7 @@ func sitemapHandler(logger *slog.Logger, store *home.Store, siteURL string) http
 				http.Error(w, "Sitemap üretilemedi", http.StatusInternalServerError)
 				return
 			}
-			items = loaded
+			items = append(loaded, home.SitemapItem{Path: "/hakkimda"})
 		}
 
 		body, err := feeds.Sitemap(siteURL, items)
@@ -223,7 +276,9 @@ func main() {
 	}
 
 	provider := homeProvider(func(context.Context) (pages.HomeView, error) {
-		return pages.SampleHome(), nil
+		view := pages.SampleHome()
+		view.SiteURL = cfg.SiteURL
+		return view, nil
 	})
 	var (
 		adminApp     *adminapp.App
@@ -265,12 +320,16 @@ func main() {
 		provider = func(ctx context.Context) (pages.HomeView, error) {
 			content, err := store.Load(ctx)
 			if errors.Is(err, home.ErrNotFound) && !cfg.IsProduction() {
-				return pages.SampleHome(), nil
+				view := pages.SampleHome()
+				view.SiteURL = cfg.SiteURL
+				return view, nil
 			}
 			if err != nil {
 				return pages.HomeView{}, err
 			}
-			return pages.HomeViewFrom(content), nil
+			view := pages.HomeViewFrom(content)
+			view.SiteURL = cfg.SiteURL
+			return view, nil
 		}
 
 		users := auth.NewStore(pool)

@@ -405,6 +405,10 @@ func parseHomeForm(r *http.Request) (home.Home, error) {
 		ContactNote:            value("contact_note"),
 		Email:                  email,
 		Socials:                socials,
+		OGImageURL:             value("og_image_url"),
+		GoogleVerification:     value("google_site_verification"),
+		BingVerification:       value("bing_site_verification"),
+		AboutPageMD:            value("about_page_md"),
 	}, nil
 }
 

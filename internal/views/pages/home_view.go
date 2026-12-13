@@ -34,11 +34,24 @@ type HomeView struct {
 	ContactNote            string
 	Email                  string
 	Socials                []ui.SocialLink
+	OGImage                string
+	GoogleVerification     string
+	BingVerification       string
+	AboutPageMD            string
+	SameAs                 []string
+	SiteURL                string
 }
 
 // SampleHome, DB yokken kullanılan örnek görünümü üretir.
 func SampleHome() HomeView {
 	return HomeViewFrom(home.Sample())
+}
+
+func defaultOGImage(value string) string {
+	if value == "" {
+		return "/static/img/og-default.png"
+	}
+	return value
 }
 
 // HomeViewFrom, içerik katmanı modelini templ modeline çevirir.
@@ -77,8 +90,12 @@ func HomeViewFrom(h home.Home) HomeView {
 	}
 
 	socials := make([]ui.SocialLink, 0, len(h.Socials))
+	sameAs := make([]string, 0, len(h.Socials))
 	for _, link := range h.Socials {
 		socials = append(socials, ui.SocialLink{Label: link.Label, Href: link.Href, External: link.External})
+		if link.External && strings.HasPrefix(link.Href, "http") {
+			sameAs = append(sameAs, link.Href)
+		}
 	}
 
 	coverWorks := firstN(works, 2)
@@ -101,16 +118,22 @@ func HomeViewFrom(h home.Home) HomeView {
 			Main:  h.StatusMain,
 			Meta:  h.StatusMeta,
 		},
-		CoverWorks:      coverWorks,
-		CoverPosts:      coverPosts,
-		Works:           works,
-		Posts:           posts,
-		Experience:      experience,
-		ExperienceNote:  h.ExperienceNote,
-		ExperienceCount: h.ExperienceCount,
-		ContactNote:     h.ContactNote,
-		Email:           h.Email,
-		Socials:         socials,
+		CoverWorks:         coverWorks,
+		CoverPosts:         coverPosts,
+		Works:              works,
+		Posts:              posts,
+		Experience:         experience,
+		ExperienceNote:     h.ExperienceNote,
+		ExperienceCount:    h.ExperienceCount,
+		ContactNote:        h.ContactNote,
+		Email:              h.Email,
+		Socials:            socials,
+		OGImage:            defaultOGImage(h.OGImageURL),
+		GoogleVerification: h.GoogleVerification,
+		BingVerification:   h.BingVerification,
+		AboutPageMD:        h.AboutPageMD,
+		SameAs:             sameAs,
+		SiteURL:            "http://localhost:8080",
 	}
 }
 

@@ -42,6 +42,12 @@ templ HomeEditor(userEmail, csrfToken string, content home.Home, projects []home
 					<div class="sm:col-span-2">
 						@TextArea("SEO açıklaması", "seo_description", content.SEODescription, 2)
 					</div>
+					@TextField("OG görseli URL", "og_image_url", content.OGImageURL)
+					@TextField("Google doğrulama kodu", "google_site_verification", content.GoogleVerification)
+					@TextField("Bing doğrulama kodu", "bing_site_verification", content.BingVerification)
+					<div class="sm:col-span-2">
+						@TextArea("Hakkımda sayfası (Markdown)", "about_page_md", content.AboutPageMD, 8)
+					</div>
 				</div>
 			</section>
 

@@ -5,15 +5,20 @@ import (
 
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/markdown"
+	"ozkansen.com/internal/seo"
 	"ozkansen.com/internal/views/layout"
 )
 
-templ PostDetail(post home.PostDetail) {
-	@layout.Base(
-		post.Title+" — Özkan Şen",
-		post.Excerpt,
-		"Özkan Şen",
-	) {
+templ PostDetail(post home.PostDetail, meta layout.Meta) {
+	@layout.Base(meta) {
+		if post.PublishedAt != nil {
+			@seo.JSONLD(seo.BlogPosting(post.Title, post.Excerpt, meta.Canonical, meta.OGImage, *post.PublishedAt, meta.Name, meta.PersonURL))
+		}
+		@seo.JSONLD(seo.Breadcrumbs([]seo.Breadcrumb{
+			{Name: "Ana sayfa", URL: meta.PersonURL},
+			{Name: "Yazılar", URL: meta.PersonURL + "#yazilar"},
+			{Name: post.Title, URL: meta.Canonical},
+		}))
 		<article class="shell py-[clamp(2rem,6vh,4.5rem)]">
 			<a class="text-[11px] uppercase tracking-[0.08em] text-accent hover:underline" href="/#yazilar">← Yazılar</a>
 

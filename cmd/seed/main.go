@@ -65,14 +65,16 @@ INSERT INTO homepage (
     hero_lines, standfirst, about, about_link_label,
     status_label, status_main, status_meta,
     experience, experience_note, experience_count,
-    contact_note, email, socials
+    contact_note, email, socials,
+    og_image_url, google_site_verification, bing_site_verification, about_page_md
 ) VALUES (
     1, $1, $2, $3,
     $4, $5, $6, $7,
     $8::jsonb, $9, $10, $11,
     $12, $13, $14,
     $15::jsonb, $16, $17,
-    $18, $19, $20::jsonb
+    $18, $19, $20::jsonb,
+    $21, $22, $23, $24
 )
 ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
@@ -95,6 +97,10 @@ ON CONFLICT (id) DO UPDATE SET
     contact_note = EXCLUDED.contact_note,
     email = EXCLUDED.email,
     socials = EXCLUDED.socials,
+    og_image_url = EXCLUDED.og_image_url,
+    google_site_verification = EXCLUDED.google_site_verification,
+    bing_site_verification = EXCLUDED.bing_site_verification,
+    about_page_md = EXCLUDED.about_page_md,
     updated_at = now()`,
 		content.Name, content.SEOTitle, content.SEODescription,
 		content.FolioLeft, content.FolioRight, content.ContinuationFolioLeft, content.ContinuationFolioRight,
@@ -102,6 +108,7 @@ ON CONFLICT (id) DO UPDATE SET
 		content.StatusLabel, content.StatusMain, content.StatusMeta,
 		string(experienceRaw), content.ExperienceNote, content.ExperienceCount,
 		content.ContactNote, content.Email, string(socialsRaw),
+		content.OGImageURL, content.GoogleVerification, content.BingVerification, content.AboutPageMD,
 	)
 	if err != nil {
 		logger.Error("homepage seed edilemedi", slog.String("error", err.Error()))

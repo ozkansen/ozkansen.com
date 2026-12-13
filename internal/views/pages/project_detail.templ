@@ -5,15 +5,18 @@ import (
 
 	"ozkansen.com/internal/home"
 	"ozkansen.com/internal/markdown"
+	"ozkansen.com/internal/seo"
 	"ozkansen.com/internal/views/layout"
 )
 
-templ ProjectDetail(project home.Project) {
-	@layout.Base(
-		project.Title+" — Özkan Şen",
-		project.Summary,
-		"Özkan Şen",
-	) {
+templ ProjectDetail(project home.Project, meta layout.Meta) {
+	@layout.Base(meta) {
+		@seo.JSONLD(seo.CreativeWork(project.Title, project.Summary, meta.Canonical, meta.OGImage, project.Year, meta.Name, meta.PersonURL))
+		@seo.JSONLD(seo.Breadcrumbs([]seo.Breadcrumb{
+			{Name: "Ana sayfa", URL: meta.PersonURL},
+			{Name: "İşler", URL: meta.PersonURL + "#isler"},
+			{Name: project.Title, URL: meta.Canonical},
+		}))
 		<article class="shell py-[clamp(2rem,6vh,4.5rem)]">
 			<a class="text-[11px] uppercase tracking-[0.08em] text-accent hover:underline" href="/#isler">← Tüm işler</a>
 

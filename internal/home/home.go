@@ -109,8 +109,21 @@ type Home struct {
 	ContactNote            string
 	Email                  string
 	Socials                []Social
+	OGImageURL             string
+	GoogleVerification     string
+	BingVerification       string
+	AboutPageMD            string
 	Works                  []Work
 	Posts                  []Post
+}
+
+// SiteMeta, tüm public sayfalarda kullanılan site geneli SEO alanlarıdır.
+type SiteMeta struct {
+	Name               string
+	Description        string
+	OGImageURL         string
+	GoogleVerification string
+	BingVerification   string
 }
 
 // Store, ana sayfa içeriğini PostgreSQL'den okur.
@@ -143,7 +156,11 @@ SELECT
     experience_count,
     contact_note,
     email,
-    socials
+    socials,
+    og_image_url,
+    google_site_verification,
+    bing_site_verification,
+    about_page_md
 FROM homepage
 WHERE id = 1`
 
@@ -191,6 +208,10 @@ func (s *Store) Load(ctx context.Context) (Home, error) {
 		&h.ContactNote,
 		&h.Email,
 		&socialsRaw,
+		&h.OGImageURL,
+		&h.GoogleVerification,
+		&h.BingVerification,
+		&h.AboutPageMD,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Home{}, ErrNotFound

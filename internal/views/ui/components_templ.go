@@ -41,7 +41,7 @@ func Masthead(name string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</a><nav class=\"flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]\" aria-label=\"Ana gezinme\"><a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/#isler\">İşler</a> <a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/#yazilar\">Yazılar</a> <a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/#hakkimda\">Hakkımda</a> <a class=\"border-b border-transparent py-1 text-accent hover:border-accent\" href=\"/#iletisim\">İletişim <span aria-hidden=\"true\">↗</span></a></nav></div></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</a><nav class=\"flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]\" aria-label=\"Ana gezinme\"><a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/#isler\">İşler</a> <a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/#yazilar\">Yazılar</a> <a class=\"border-b border-transparent py-1 hover:border-accent\" href=\"/hakkimda\">Hakkımda</a> <a class=\"border-b border-transparent py-1 text-accent hover:border-accent\" href=\"/#iletisim\">İletişim <span aria-hidden=\"true\">↗</span></a></nav></div></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

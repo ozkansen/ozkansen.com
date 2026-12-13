@@ -104,6 +104,34 @@ func TestRouterServesHome(t *testing.T) {
 	}
 }
 
+func TestRouterServesAboutAndSEO(t *testing.T) {
+	r, _ := newTestRouter(t)
+
+	about := httptest.NewRecorder()
+	r.ServeHTTP(about, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/hakkimda", http.NoBody))
+	if about.Code != http.StatusOK {
+		t.Fatalf("hakkimda durum = %d", about.Code)
+	}
+	if !strings.Contains(about.Body.String(), "Hakkımda") {
+		t.Error("hakkimda sayfası render edilmemiş")
+	}
+
+	llms := httptest.NewRecorder()
+	r.ServeHTTP(llms, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/llms.txt", http.NoBody))
+	if llms.Code != http.StatusOK || !strings.Contains(llms.Body.String(), "# Özkan Şen") {
+		t.Errorf("llms.txt beklenen içeriği taşımıyor: %d", llms.Code)
+	}
+
+	home := httptest.NewRecorder()
+	r.ServeHTTP(home, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", http.NoBody))
+	if !strings.Contains(home.Body.String(), `rel="canonical"`) {
+		t.Error("ana sayfada canonical yok")
+	}
+	if !strings.Contains(home.Body.String(), "application/ld+json") {
+		t.Error("ana sayfada JSON-LD yok")
+	}
+}
+
 func TestRouterServesFeeds(t *testing.T) {
 	r, _ := newTestRouter(t)
 

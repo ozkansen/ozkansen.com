@@ -2,14 +2,37 @@ package home
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // SitemapItem, sitemap.xml içindeki tek URL'yi temsil eder.
 type SitemapItem struct {
 	Path    string
 	LastMod time.Time
+}
+
+func (s *Store) SiteMeta(ctx context.Context) (SiteMeta, error) {
+	var meta SiteMeta
+	err := s.pool.QueryRow(ctx, `
+SELECT name, seo_description, og_image_url, google_site_verification, bing_site_verification
+FROM homepage WHERE id = 1`).Scan(
+		&meta.Name,
+		&meta.Description,
+		&meta.OGImageURL,
+		&meta.GoogleVerification,
+		&meta.BingVerification,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return SiteMeta{}, ErrNotFound
+	}
+	if err != nil {
+		return SiteMeta{}, fmt.Errorf("site meta: %w", err)
+	}
+	return meta, nil
 }
 
 func (s *Store) RSSPosts(ctx context.Context, limit int) ([]PostDetail, error) {

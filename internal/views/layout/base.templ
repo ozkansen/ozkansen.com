@@ -6,19 +6,48 @@ import (
 	"ozkansen.com/internal/views/ui"
 )
 
-templ Base(title, description, name string) {
+templ Base(meta Meta) {
 	<!DOCTYPE html>
 	<html lang="tr">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-			<title>{ title }</title>
-			<meta name="description" content={ description }/>
+			<title>{ meta.Title }</title>
+			if meta.Description != "" {
+				<meta name="description" content={ meta.Description }/>
+			}
+			if meta.NoIndex {
+				<meta name="robots" content="noindex, nofollow"/>
+			}
+			if meta.Canonical != "" {
+				<link rel="canonical" href={ meta.Canonical }/>
+				<meta property="og:url" content={ meta.Canonical }/>
+			}
+			<meta property="og:type" content={ ogType(meta.OGType) }/>
+			<meta property="og:title" content={ meta.Title }/>
+			if meta.Description != "" {
+				<meta property="og:description" content={ meta.Description }/>
+			}
+			if meta.Name != "" {
+				<meta property="og:site_name" content={ meta.Name }/>
+			}
+			<meta property="og:locale" content="tr_TR"/>
+			if meta.OGImage != "" {
+				<meta property="og:image" content={ meta.OGImage }/>
+				<meta name="twitter:image" content={ meta.OGImage }/>
+			}
+			<meta name="twitter:card" content={ twitterCard(meta.OGImage) }/>
+			<meta name="twitter:title" content={ meta.Title }/>
+			if meta.Description != "" {
+				<meta name="twitter:description" content={ meta.Description }/>
+			}
+			if meta.GoogleVerification != "" {
+				<meta name="google-site-verification" content={ meta.GoogleVerification }/>
+			}
+			if meta.BingVerification != "" {
+				<meta name="msvalidate.01" content={ meta.BingVerification }/>
+			}
 			<meta name="theme-color" content="#FAF9F6"/>
-			<meta property="og:type" content="website"/>
-			<meta property="og:title" content={ title }/>
-			<meta property="og:description" content={ description }/>
-			<meta name="twitter:card" content="summary"/>
 			<link rel="alternate" type="application/rss+xml" title="Özkan Şen — Yazılar" href="/rss.xml"/>
 			<link rel="preload" href="/static/fonts/newsreader-400-normal.woff" as="font" type="font/woff" crossorigin="anonymous"/>
 			<link rel="preload" href="/static/fonts/inter-400.woff" as="font" type="font/woff" crossorigin="anonymous"/>
@@ -27,11 +56,11 @@ templ Base(title, description, name string) {
 		</head>
 		<body class="flex min-h-svh flex-col bg-canvas font-sans text-ink antialiased">
 			<a class="skip-link" href="#main">İçeriğe geç</a>
-			@ui.Masthead(name)
+			@ui.Masthead(meta.Name)
 			<main id="main" class="flex-1">
 				{ children... }
 			</main>
-			@ui.FooterRail(name, time.Now().Year())
+			@ui.FooterRail(meta.Name, time.Now().Year())
 		</body>
 	</html>
 }
