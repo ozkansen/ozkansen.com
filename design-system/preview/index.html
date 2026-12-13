@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="tr" data-density="compact">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Özkan Şen — Kişisel Dosya</title>
+  <meta name="description" content="Backend sistemler, kimlik doğrulama ve güvenlik üzerine çalışan Özkan Şen'in kişisel dosyası.">
+  <style id="ds-preview-tokens">:root,:root[data-theme="light"]{--ds-color-canvas:#FAF9F6;--ds-color-surface-base:#FFFFFF;--ds-color-surface-subtle:#F3F0E8;--ds-color-text-primary:#1A1A18;--ds-color-text-secondary:#6B6B66;--ds-color-text-inverse:#FAF9F6;--ds-color-accent-primary:#1F5136;--ds-color-accent-hover:#17402A;--ds-color-accent-subtle:#E8EFE9;--ds-color-accent-contrast:#FAF9F6;--ds-color-border-base:#E3E0D8;--ds-color-border-strong:#C9C4B8;--ds-color-focus:#1F5136;--ds-color-success:#2F6B45;--ds-color-danger:#8A2B22;--ds-typography-display-family:Newsreader, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;--ds-typography-body-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;--ds-typography-body-size:1.0625rem;--ds-typography-body-leading:1.6;--ds-typography-label-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;--ds-typography-label-size:0.6875rem;--ds-typography-label-tracking:0.14em;--ds-typography-hero-size:clamp(3.25rem, 7.6vw, 5.75rem);--ds-typography-hero-leading:0.92;--ds-typography-hero-tracking:-0.035em;--ds-typography-hero-sizeWide:clamp(5.5rem, 6.2vw, 6.5rem);--ds-typography-standfirst-size:clamp(1.0625rem, 1.3vw, 1.1875rem);--ds-typography-standfirst-leading:1.55;--ds-typography-h2-size:clamp(1.375rem, 2vw, 1.75rem);--ds-typography-measure:58ch;--ds-spacing-2xs:0.25rem;--ds-spacing-xs:0.5rem;--ds-spacing-sm:0.75rem;--ds-spacing-md:1rem;--ds-spacing-lg:1.5rem;--ds-spacing-xl:2rem;--ds-spacing-2xl:3rem;--ds-spacing-3xl:4.5rem;--ds-spacing-4xl:6rem;--ds-spacing-gutter:clamp(1.25rem, 3vw, 2.75rem);--ds-spacing-section:clamp(2.5rem, 5vh, 4rem);--ds-radius-none:0;--ds-radius-control:2px;--ds-radius-pill:999px;--ds-elevation-flat:none;--ds-elevation-focus:0 0 0 4px rgba(31, 81, 54, 0.16);--ds-motion-fast:140ms;--ds-motion-base:220ms;--ds-motion-easing:cubic-bezier(0.2, 0.65, 0.25, 1);--ds-layout-max:1160px;--ds-layout-reading:62ch;--ds-layout-header:64px;--ds-layout-maxWide:1320px;--ds-layout-coverMax:860px;--ds-breakpoints-sm:640px;--ds-breakpoints-md:900px;--ds-breakpoints-lg:1100px;--ds-breakpoints-xl:1600px;}</style>
+  <style>
+    :root {
+      --preview-cover-pad: clamp(1.5rem, 4vh, 2.75rem);
+      --preview-hero-gap: clamp(1.5rem, 4.5vh, 3rem);
+      --preview-item-pad: 1.15rem;
+      --preview-index-gap: 2.25rem;
+    }
+
+    html[data-density="roomy"] {
+      --preview-cover-pad: clamp(2.5rem, 7vh, 4.5rem);
+      --preview-hero-gap: clamp(2.5rem, 7vh, 4.5rem);
+      --preview-item-pad: 1.6rem;
+      --preview-index-gap: 3rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--ds-color-canvas);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background: var(--ds-color-canvas);
+      color: var(--ds-color-text-primary);
+      font-family: var(--ds-typography-body-family);
+      font-size: var(--ds-typography-body-size);
+      line-height: var(--ds-typography-body-leading);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: var(--ds-color-accent-subtle);
+      color: var(--ds-color-text-primary);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ds-color-focus);
+      outline-offset: 3px;
+    }
+
+    .skip {
+      position: absolute;
+      left: 0.75rem;
+      top: -4rem;
+      z-index: 20;
+      padding: 0.55rem 0.8rem;
+      background: var(--ds-color-text-primary);
+      color: var(--ds-color-text-inverse);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: top var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .skip:focus {
+      top: 0.75rem;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: var(--ds-layout-max);
+      margin-inline: auto;
+      padding-inline: var(--ds-spacing-gutter);
+    }
+
+    /* ---------- Masthead ---------- */
+
+    .masthead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--ds-spacing-lg);
+      padding-block: 1.05rem;
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .wordmark {
+      font-family: var(--ds-typography-display-family);
+      font-size: 1.3rem;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 1.35rem;
+      font-size: 0.8125rem;
+      letter-spacing: 0.01em;
+    }
+
+    .nav a {
+      padding-block: 0.35rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--ds-motion-fast) var(--ds-motion-easing),
+                  color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .nav a:hover {
+      border-bottom-color: var(--ds-color-accent-primary);
+    }
+
+    .nav-contact {
+      color: var(--ds-color-accent-primary);
+    }
+
+    .nav-contact span {
+      display: inline-block;
+      margin-left: 0.15rem;
+      transition: transform var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .nav-contact:hover span {
+      transform: translate(2px, -2px);
+    }
+
+    /* ---------- Cover ---------- */
+
+    .cover {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--ds-spacing-xl);
+      min-height: min(calc(100svh - 6.5rem), var(--ds-layout-coverMax));
+      padding-block: var(--preview-cover-pad);
+    }
+
+    .hero {
+      grid-column: 1 / 9;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .folio {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--ds-spacing-md);
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--ds-color-border-base);
+      color: var(--ds-color-text-secondary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: var(--ds-typography-label-tracking);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-copy {
+      margin-top: var(--preview-hero-gap);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--ds-typography-display-family);
+      font-size: var(--ds-typography-hero-size);
+      font-weight: 400;
+      line-height: var(--ds-typography-hero-leading);
+      letter-spacing: var(--ds-typography-hero-tracking);
+      text-wrap: balance;
+    }
+
+    .hero-title span {
+      display: block;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .standfirst {
+      max-width: 34rem;
+      margin: 1.4rem 0 0;
+      color: var(--ds-color-text-secondary);
+      font-size: var(--ds-typography-standfirst-size);
+      line-height: var(--ds-typography-standfirst-leading);
+      text-wrap: pretty;
+    }
+
+    /* ---------- Status band ---------- */
+
+    .status-band {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.15rem;
+      padding: 1rem 1.2rem;
+      background: var(--ds-color-accent-primary);
+      color: var(--ds-color-accent-contrast);
+    }
+
+    .status-label {
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: var(--ds-typography-label-tracking);
+      text-transform: uppercase;
+    }
+
+    .status-main {
+      margin: 0;
+      font-family: var(--ds-typography-display-family);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+    }
+
+    .status-meta {
+      margin: 0;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      text-align: right;
+    }
+
+    /* ---------- Index ---------- */
+
+    .index {
+      grid-column: 9 / 13;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--preview-index-gap);
+      border-left: 1px solid var(--ds-color-border-base);
+      padding-left: var(--ds-spacing-xl);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--ds-spacing-md);
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .section-label h2,
+    .section-label .label-text {
+      margin: 0;
+      color: var(--ds-color-text-secondary);
+      font-family: var(--ds-typography-body-family);
+      font-size: var(--ds-typography-label-size);
+      font-weight: 500;
+      letter-spacing: var(--ds-typography-label-tracking);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .section-label .count {
+      color: var(--ds-color-accent-primary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .more {
+      color: var(--ds-color-accent-primary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .more:hover {
+      border-bottom-color: var(--ds-color-accent-primary);
+    }
+
+    .index-item {
+      display: grid;
+      grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+      column-gap: 0.65rem;
+      align-items: start;
+      padding-block: var(--preview-item-pad);
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .index-item .num {
+      padding-top: 0.15rem;
+      color: var(--ds-color-text-secondary);
+      font-family: var(--ds-typography-display-family);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .kicker {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--ds-color-text-secondary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: var(--ds-typography-label-tracking);
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .item-title {
+      display: inline-block;
+      font-family: var(--ds-typography-display-family);
+      font-size: 1.3rem;
+      line-height: 1.16;
+      letter-spacing: -0.012em;
+      text-wrap: balance;
+      transition: transform var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .item-line {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      display: inline-block;
+      padding-top: 0.1rem;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.95rem;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing),
+                  transform var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .index-item:hover .num,
+    .index-item:focus-visible .num,
+    .post-row:hover .post-title,
+    .post-row:focus-visible .post-title {
+      color: var(--ds-color-accent-primary);
+    }
+
+    .index-item:hover .item-title,
+    .index-item:focus-visible .item-title {
+      transform: translateX(3px);
+    }
+
+    .index-item:hover .arrow,
+    .index-item:focus-visible .arrow {
+      color: var(--ds-color-accent-primary);
+      transform: translate(3px, -3px);
+    }
+
+    .index-block:last-child {
+      margin-top: auto;
+    }
+
+    .post-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--ds-spacing-md);
+      align-items: baseline;
+      padding-block: 0.8rem;
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .post-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.4;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .post-date {
+      color: var(--ds-color-text-secondary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .about-note {
+      max-width: 34rem;
+      margin-top: 1.6rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--ds-color-border-base);
+    }
+
+    .about-note p {
+      margin: 0.55rem 0 0.7rem;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    /* ---------- Continuation sheet ---------- */
+
+    .continuation {
+      border-top: 1px solid var(--ds-color-border-base);
+      padding-block: clamp(4rem, 8vh, 7rem);
+    }
+
+    .continuation .folio {
+      margin-bottom: clamp(2rem, 5vh, 3.25rem);
+    }
+
+    .ledger {
+      border-top: 0;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr) 13rem auto;
+      column-gap: var(--ds-spacing-xl);
+      align-items: start;
+      padding-block: clamp(1.35rem, 2.6vh, 1.9rem);
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .ledger-num {
+      padding-top: 0.35rem;
+      color: var(--ds-color-text-secondary);
+      font-family: var(--ds-typography-display-family);
+      font-size: 1.6rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .ledger-title {
+      display: inline-block;
+      margin-top: 0.3rem;
+      font-family: var(--ds-typography-display-family);
+      font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.018em;
+      text-wrap: balance;
+      transition: transform var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .ledger-line {
+      display: block;
+      max-width: 56ch;
+      margin-top: 0.4rem;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .ledger-meta {
+      padding-top: 0.3rem;
+      text-align: right;
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: 0.06em;
+      line-height: 1.6;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-meta span {
+      display: block;
+      color: var(--ds-color-text-secondary);
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+
+    .ledger-row:hover .ledger-num,
+    .ledger-row:focus-visible .ledger-num,
+    .ledger-row:hover .arrow,
+    .ledger-row:focus-visible .arrow {
+      color: var(--ds-color-accent-primary);
+    }
+
+    .ledger-row:hover .ledger-title,
+    .ledger-row:focus-visible .ledger-title {
+      transform: translateX(4px);
+    }
+
+    .ledger-row:hover .arrow,
+    .ledger-row:focus-visible .arrow {
+      transform: translate(3px, -3px);
+    }
+
+    .continuation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+      margin-top: clamp(3rem, 6vh, 4.5rem);
+    }
+
+    .experience {
+      border-left: 1px solid var(--ds-color-border-base);
+      padding-left: var(--ds-spacing-xl);
+    }
+
+    .exp-list {
+      margin: 0;
+      padding: 0;
+    }
+
+    .exp-row {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: var(--ds-spacing-md);
+      align-items: baseline;
+      padding-block: 0.8rem;
+      border-bottom: 1px solid var(--ds-color-border-base);
+    }
+
+    .exp-row dt,
+    .exp-row dd {
+      margin: 0;
+    }
+
+    .exp-label {
+      margin: 0;
+      color: var(--ds-color-text-secondary);
+      font-size: var(--ds-typography-label-size);
+      letter-spacing: var(--ds-typography-label-tracking);
+      text-transform: uppercase;
+    }
+
+    .exp-value {
+      margin: 0;
+      font-family: var(--ds-typography-display-family);
+      font-size: 1.3rem;
+      line-height: 1.25;
+      letter-spacing: -0.008em;
+    }
+
+    .experience-note {
+      margin: 1rem 0 0;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .contact {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--ds-spacing-xl);
+      align-items: end;
+      margin-top: clamp(4rem, 8vh, 6.5rem);
+      padding-top: clamp(1.5rem, 3vh, 2.25rem);
+      border-top: 1px solid var(--ds-color-border-base);
+    }
+
+    .contact-note {
+      max-width: 30ch;
+      margin: 0.55rem 0 0;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .contact-mail {
+      display: inline-block;
+      margin-top: 0.55rem;
+      color: var(--ds-color-accent-primary);
+      font-family: var(--ds-typography-display-family);
+      font-size: clamp(2rem, 4.4vw, 3.35rem);
+      line-height: 1;
+      letter-spacing: -0.025em;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .contact-mail span {
+      display: inline-block;
+      font-size: 0.55em;
+      transform: translateY(-0.25em);
+      transition: transform var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .contact-mail:hover {
+      border-bottom-color: var(--ds-color-accent-primary);
+    }
+
+    .contact-mail:hover span {
+      transform: translate(3px, -0.25em);
+    }
+
+    .contact-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 1.15rem;
+      font-size: 0.8125rem;
+    }
+
+    .contact-links a {
+      padding-block: 0.35rem;
+      border-bottom: 1px solid transparent;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing),
+                  border-color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .contact-links a:hover {
+      color: var(--ds-color-accent-primary);
+      border-bottom-color: var(--ds-color-accent-primary);
+    }
+
+    /* ---------- Footer ---------- */
+
+    .footer {
+      border-top: 1px solid var(--ds-color-border-base);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ds-spacing-md);
+      flex-wrap: wrap;
+      padding-block: 0.85rem;
+      color: var(--ds-color-text-secondary);
+      font-size: 0.75rem;
+    }
+
+    .copyright {
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+
+    .back-top {
+      padding-block: 0.3rem;
+      color: var(--ds-color-accent-primary);
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .back-top:hover {
+      border-bottom-color: var(--ds-color-accent-primary);
+    }
+
+    /* ---------- Preview bar ---------- */
+
+    .preview-bar {
+      background: var(--ds-color-surface-subtle);
+      border-bottom: 1px solid var(--ds-color-border-base);
+      color: var(--ds-color-text-secondary);
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .preview-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ds-spacing-md);
+      min-height: 2rem;
+      padding-block: 0.25rem;
+    }
+
+    .preview-bar .density {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+    }
+
+    .preview-bar .density-label {
+      margin-right: 0.3rem;
+    }
+
+    .preview-bar button {
+      min-height: 24px;
+      padding: 0.28rem 0.45rem;
+      border: 1px solid transparent;
+      border-radius: var(--ds-radius-control);
+      background: transparent;
+      color: var(--ds-color-text-secondary);
+      font: inherit;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color var(--ds-motion-fast) var(--ds-motion-easing),
+                  background var(--ds-motion-fast) var(--ds-motion-easing),
+                  border-color var(--ds-motion-fast) var(--ds-motion-easing);
+    }
+
+    .preview-bar button:hover {
+      color: var(--ds-color-accent-primary);
+    }
+
+    .preview-bar button[aria-pressed="true"] {
+      background: var(--ds-color-accent-subtle);
+      border-color: var(--ds-color-border-base);
+      color: var(--ds-color-accent-primary);
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 900px) {
+      .cover {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2.5rem;
+        min-height: auto;
+      }
+
+      .hero,
+      .index {
+        grid-column: auto;
+      }
+
+      .index {
+        border-left: 0;
+        border-top: 1px solid var(--ds-color-border-base);
+        padding-left: 0;
+        padding-top: 2rem;
+      }
+
+      .status-band {
+        margin-top: 2rem;
+      }
+
+      .ledger-row {
+        grid-template-columns: 3rem minmax(0, 1fr) auto;
+        column-gap: var(--ds-spacing-md);
+      }
+
+      .ledger-meta {
+        grid-column: 2 / 4;
+        margin-top: 0.55rem;
+        text-align: left;
+      }
+
+      .continuation-grid {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2.5rem;
+      }
+
+      .experience {
+        border-left: 0;
+        border-top: 1px solid var(--ds-color-border-base);
+        padding-left: 0;
+        padding-top: 2rem;
+      }
+
+      .contact {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .contact-links {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .masthead {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.7rem;
+      }
+
+      .nav {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 1.1rem;
+      }
+
+      .status-band {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+
+      .status-meta {
+        text-align: left;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+      }
+
+      .preview-bar-inner {
+        align-items: flex-start;
+      }
+
+      .preview-bar .density-label {
+        display: none;
+      }
+
+      .ledger-row {
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+      }
+
+      .ledger-num {
+        font-size: 1.25rem;
+      }
+
+      .ledger-title {
+        font-size: 1.4rem;
+      }
+
+      .exp-row {
+        grid-template-columns: 4rem minmax(0, 1fr);
+      }
+
+      .contact-mail {
+        font-size: 1.9rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: 2.75rem;
+      }
+
+      .item-title {
+        font-size: 1.2rem;
+      }
+
+      .post-row {
+        grid-template-columns: 1fr;
+        row-gap: 0.25rem;
+      }
+    }
+
+    @media (min-width: 1600px) {
+      .shell {
+        max-width: var(--ds-layout-maxWide);
+      }
+
+      .hero-title {
+        font-size: var(--ds-typography-hero-sizeWide);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      .preview-bar,
+      .skip,
+      .nav-contact {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <div class="shell preview-bar-inner">
+      <span>Önizleme · Ana sayfa</span>
+      <span class="density" role="group" aria-label="Yoğunluk">
+        <span class="density-label" aria-hidden="true">Yoğunluk</span>
+        <button type="button" data-density="compact" aria-pressed="true">Sıkı</button>
+        <button type="button" data-density="roomy" aria-pressed="false">Ferah</button>
+      </span>
+    </div>
+  </div>
+
+  <a class="skip" href="#main">İçeriğe geç</a>
+
+  <header class="masthead shell" data-review-select="component" data-review-name="Masthead" data-review-file="components/masthead.md">
+    <a class="wordmark" href="#main">Özkan Şen</a>
+    <nav class="nav" aria-label="Ana gezinme">
+      <a href="#isler">İşler</a>
+      <a href="#yazilar">Yazılar</a>
+      <a href="#hakkimda">Hakkımda</a>
+      <a class="nav-contact" href="#iletisim">İletişim <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="shell cover" data-review-select="pattern" data-review-name="Compact Dossier Home" data-review-file="patterns/compact-dossier-home.md">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="folio">
+        <span>Dosya 01 · 2026</span>
+        <span>Backend / Güvenlik</span>
+      </div>
+
+      <div class="hero-copy" data-review-select="component" data-review-name="HeroStatement" data-review-file="components/herostatement.md">
+        <h1 id="hero-title" class="hero-title">
+          <span>Yüksek trafikli</span>
+          <span>sistemleri <em>sakin</em></span>
+          <span>tutarım.</span>
+        </h1>
+        <p class="standfirst">Dağıtık servisler, kimlik doğrulama ve güvenlik üzerine çalışıyorum. Savunma sanayiinde yedi yılı aşkın süredir backend sistemleri kuruyorum.</p>
+      </div>
+
+      <div id="hakkimda" class="about-note">
+        <span class="kicker">Hakkımda</span>
+        <p>Sistemleri sade, sınırları görünür ve hataları öngörülebilir kurmayı önemsiyorum. Kod kadar cümlenin de okunur olması benim için aynı işin parçası.</p>
+        <a class="more" href="#hakkimda">Dosyayı aç <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="status-band" role="group" aria-label="Şu an" data-review-select="component" data-review-name="StatusBand" data-review-file="components/statusband.md">
+        <span class="status-label">Şu an</span>
+        <p class="status-main">Savunma sanayii · backend · 7+ yıl</p>
+        <p class="status-meta">Go · kimlik doğrulama · güvenlik</p>
+      </div>
+    </section>
+
+    <aside class="index" aria-label="Seçili işler ve yazılar">
+      <section id="isler" class="index-block" aria-labelledby="works-label" data-review-select="pattern" data-review-name="Index List" data-review-file="patterns/index-list.md">
+        <div class="section-label" data-review-select="component" data-review-name="SectionLabel" data-review-file="components/sectionlabel.md">
+          <h2 id="works-label">Seçili işler</h2>
+          <span class="count" aria-hidden="true">02</span>
+        </div>
+
+        <a class="index-item" href="#isler" data-review-select="component" data-review-name="IndexItem" data-review-file="components/indexitem.md">
+          <span class="num" aria-hidden="true">01</span>
+          <span class="item-body">
+            <span class="kicker">Kamu altyapısı · 2025</span>
+            <span class="item-title">Yüksek trafikli kamu API’si</span>
+            <span class="item-line">Yüksek hacim, ölçülebilir gecikme, kesintisiz sürüm.</span>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a class="index-item" href="#isler" data-review-select="component" data-review-name="IndexItem" data-review-file="components/indexitem.md">
+          <span class="num" aria-hidden="true">02</span>
+          <span class="item-body">
+            <span class="kicker">Güvenlik · 2024</span>
+            <span class="item-title">Sıfırdan kimlik doğrulama katmanı</span>
+            <span class="item-line">Oturum, yetki ve denetim izi tek çatıda.</span>
+          </span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section id="yazilar" class="index-block" aria-labelledby="posts-label">
+        <div class="section-label" data-review-select="component" data-review-name="SectionLabel" data-review-file="components/sectionlabel.md">
+          <h2 id="posts-label">Yazılar</h2>
+          <a class="more" href="#tum-yazilar">Tümü <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <a class="post-row" href="#yazilar" data-review-select="component" data-review-name="IndexItem" data-review-file="components/indexitem.md">
+          <span class="post-title">Go’da graceful shutdown’ı doğru yapmak</span>
+          <time class="post-date" datetime="2026-11-12">12 Kas 2026</time>
+        </a>
+
+        <a class="post-row" href="#yazilar">
+          <span class="post-title">Bir log satırının peşinden</span>
+          <time class="post-date" datetime="2026-10-03">3 Eki 2026</time>
+        </a>
+      </section>
+    </aside>
+    </section>
+
+    <section id="devam" class="continuation" aria-label="Dosyanın devamı" data-review-select="pattern" data-review-name="Continuation Sheet" data-review-file="patterns/continuation-sheet.md">
+      <div class="shell">
+        <div class="folio">
+          <span>Dosya 02 · Devam</span>
+          <span>İşler / Yazılar / Deneyim</span>
+        </div>
+
+        <section aria-labelledby="ledger-label">
+          <div class="section-label" data-review-select="component" data-review-name="SectionLabel" data-review-file="components/sectionlabel.md">
+            <h2 id="ledger-label">Tüm işler</h2>
+            <span class="count" aria-hidden="true">03</span>
+          </div>
+
+          <div class="ledger">
+            <a class="ledger-row" href="#devam" data-review-select="component" data-review-name="WorkLedgerRow" data-review-file="components/workledgerrow.md">
+              <span class="ledger-num" aria-hidden="true">01</span>
+              <span class="ledger-body">
+                <span class="kicker">Kamu altyapısı · 2025</span>
+                <span class="ledger-title">Yüksek trafikli kamu API’si</span>
+                <span class="ledger-line">Yüksek hacim, ölçülebilir gecikme, kesintisiz sürüm.</span>
+              </span>
+              <span class="ledger-meta">2025 · Kamu<span>Go · PostgreSQL</span></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="ledger-row" href="#devam" data-review-select="component" data-review-name="WorkLedgerRow" data-review-file="components/workledgerrow.md">
+              <span class="ledger-num" aria-hidden="true">02</span>
+              <span class="ledger-body">
+                <span class="kicker">Güvenlik · 2024</span>
+                <span class="ledger-title">Sıfırdan kimlik doğrulama katmanı</span>
+                <span class="ledger-line">Oturum, yetki ve denetim izi tek çatıda.</span>
+              </span>
+              <span class="ledger-meta">2024 · Güvenlik<span>Go · OIDC · PostgreSQL</span></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a class="ledger-row" href="#devam" data-review-select="component" data-review-name="WorkLedgerRow" data-review-file="components/workledgerrow.md">
+              <span class="ledger-num" aria-hidden="true">03</span>
+              <span class="ledger-body">
+                <span class="kicker">Altyapı · 2023</span>
+                <span class="ledger-title">Gözlemlenebilirlik hattı</span>
+                <span class="ledger-line">Log, metrik ve izlerin tek akışı.</span>
+              </span>
+              <span class="ledger-meta">2023 · Altyapı<span>Go · OpenTelemetry</span></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+
+        <div class="continuation-grid">
+          <section id="tum-yazilar" aria-labelledby="writing-label">
+            <div class="section-label" data-review-select="component" data-review-name="SectionLabel" data-review-file="components/sectionlabel.md">
+              <h2 id="writing-label">Yazılar</h2>
+              <span class="count" aria-hidden="true">04</span>
+            </div>
+
+            <a class="post-row" href="#tum-yazilar">
+              <span class="post-title">Go’da graceful shutdown’ı doğru yapmak</span>
+              <time class="post-date" datetime="2026-11-12">12 Kas 2026</time>
+            </a>
+            <a class="post-row" href="#tum-yazilar">
+              <span class="post-title">Bir log satırının peşinden</span>
+              <time class="post-date" datetime="2026-10-03">3 Eki 2026</time>
+            </a>
+            <a class="post-row" href="#tum-yazilar">
+              <span class="post-title">Kimlik doğrulamada yedi yaygın hata</span>
+              <time class="post-date" datetime="2026-09-21">21 Eyl 2026</time>
+            </a>
+            <a class="post-row" href="#tum-yazilar">
+              <span class="post-title">Bir sistemin sınırlarını çizmek</span>
+              <time class="post-date" datetime="2026-08-08">8 Ağu 2026</time>
+            </a>
+          </section>
+
+          <section class="experience" aria-labelledby="experience-label" data-review-select="component" data-review-name="ExperienceStrip" data-review-file="components/experiencestrip.md">
+            <div class="section-label" data-review-select="component" data-review-name="SectionLabel" data-review-file="components/sectionlabel.md">
+              <h2 id="experience-label">Deneyim</h2>
+              <span class="count" aria-hidden="true">7+</span>
+            </div>
+
+            <dl class="exp-list">
+              <div class="exp-row">
+                <dt class="exp-label">Alan</dt>
+                <dd class="exp-value">Savunma sanayii</dd>
+              </div>
+              <div class="exp-row">
+                <dt class="exp-label">Rol</dt>
+                <dd class="exp-value">Backend</dd>
+              </div>
+              <div class="exp-row">
+                <dt class="exp-label">Süre</dt>
+                <dd class="exp-value">7+ yıl</dd>
+              </div>
+              <div class="exp-row">
+                <dt class="exp-label">Stack</dt>
+                <dd class="exp-value">Go · PostgreSQL · Linux</dd>
+              </div>
+            </dl>
+
+            <p class="experience-note">Dağıtık sistemler, kimlik doğrulama ve güvenlik altyapıları.</p>
+          </section>
+        </div>
+
+        <section id="iletisim" class="contact" aria-labelledby="contact-label" data-review-select="component" data-review-name="ContactBlock" data-review-file="components/contactblock.md">
+          <div>
+            <h2 id="contact-label" class="kicker">İletişim</h2>
+            <p class="contact-note">Bir sistem, bir yazı ya da sadece merhaba.</p>
+            <a class="contact-mail" href="mailto:merhaba@ozkansen.com">merhaba@ozkansen.com <span aria-hidden="true">↗</span></a>
+          </div>
+          <nav class="contact-links" aria-label="Sosyal bağlantılar">
+            <a href="#iletisim">GitHub <span aria-hidden="true">↗</span></a>
+            <a href="#iletisim">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a href="#iletisim">RSS</a>
+          </nav>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer shell" data-review-select="component" data-review-name="FooterRail" data-review-file="components/footerrail.md">
+    <div class="footer-inner">
+      <p class="copyright">© 2026 Özkan Şen</p>
+      <a class="back-top" href="#main">Başa dön <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const buttons = Array.from(document.querySelectorAll('.preview-bar button[data-density]'));
+
+      function setDensity(value) {
+        root.dataset.density = value;
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String(button.dataset.density === value));
+        }
+      }
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => setDensity(button.dataset.density));
+      }
+
+      setDensity('compact');
+    })();
+  </script>
+<script id="ds-review-bridge">
+(()=>{let port,active=false;const originals=new WeakMap();
+function select(element){const type=element.dataset.reviewSelect;if(!port||!type)return;const reference=type==='token'?{type,path:element.dataset.reviewPath,theme:element.dataset.reviewTheme||document.documentElement.dataset.theme}:{type,name:element.dataset.reviewName,file:element.dataset.reviewFile};port.postMessage({type:'selection',reference})}
+function mode(enabled){active=enabled;document.documentElement.dataset.reviewSelectMode=String(enabled);for(const element of document.querySelectorAll('[data-review-select]')){if(enabled){if(!originals.has(element))originals.set(element,[element.getAttribute('tabindex'),element.getAttribute('role'),element.getAttribute('aria-label')]);element.setAttribute('tabindex','0');element.setAttribute('role','button');element.setAttribute('aria-label','Seleccionar '+(element.dataset.reviewName||element.dataset.reviewPath||'elemento'))}else{const old=originals.get(element);if(!old)continue;for(const [key,value] of [['tabindex',old[0]],['role',old[1]],['aria-label',old[2]]]){if(value===null)element.removeAttribute(key);else element.setAttribute(key,value)}originals.delete(element)}}}
+window.addEventListener('message',event=>{if(event.source!==window.parent||event.data?.type!=='design-system-review-connect'||!event.ports?.[0])return;port?.close();port=event.ports[0];port.onmessage=message=>{if(message.data?.type==='selection-mode')mode(message.data.enabled===true)};port.start()});
+document.addEventListener('click',event=>{if(!active)return;event.preventDefault();event.stopImmediatePropagation();const target=event.target instanceof Element?event.target.closest('[data-review-select]'):null;if(target)select(target)},true);
+document.addEventListener('keydown',event=>{if(!active||!['Enter',' '].includes(event.key))return;const target=event.target instanceof Element?event.target.closest('[data-review-select]'):null;if(!target)return;event.preventDefault();event.stopImmediatePropagation();select(target)},true);
+})();
+</script></body>
+</html>

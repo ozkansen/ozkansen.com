@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "preferences": [
+    {
+      "key": "visual-direction",
+      "value": "Editoryal 'dosya kapağı': kağıt zemin, mürekkep metin, tek koyu yeşil vurgu; sakin ama keskin.",
+      "explicit": true,
+      "rationale": "Kullanıcı mevcut koyu demo yerine onaylı editoryal yönü seçti."
+    },
+    {
+      "key": "homepage-scope",
+      "value": "Kapak tek ekran; hemen altında tüm işler, yazılar, deneyim ve iletişimden oluşan devam sayfası.",
+      "explicit": true,
+      "rationale": "Kullanıcı kapak + devam yapısını onayladı."
+    },
+    {
+      "key": "density",
+      "value": "Kapak sıkı ve tek ekran; devam sayfası daha ferah. Küçük gövde yazısı yok.",
+      "explicit": true,
+      "rationale": "Kompaktlık kapakta; devam sayfası okunabilir ferahlıkta."
+    },
+    {
+      "key": "theme",
+      "value": "Yalnızca açık tema; karanlık tema v1 dışı.",
+      "explicit": false,
+      "rationale": "Onaylı tasarım dokümanındaki karar; CSP/FOUC karmaşasını erteler."
+    },
+    {
+      "key": "typography",
+      "value": "Newsreader display + Inter gövde; latin-ext, self-hosted woff2.",
+      "explicit": false,
+      "rationale": "Onaylı görsel dil; üçüncü font ailesi eklenmez."
+    },
+    {
+      "key": "accent",
+      "value": "Tek vurgu: koyu yeşil #1F5136; bağlantı, şerit ve odak aynı rolden türetilir.",
+      "explicit": false,
+      "rationale": "Onaylı palet; birden fazla accent yok."
+    },
+    {
+      "key": "surfaces",
+      "value": "Kart, gölge, gradyan ve yuvarlak yüzey yok; 1px kurallar ve düz bloklar.",
+      "explicit": false,
+      "rationale": "Editoryal baskı hissi ve generic kart estetiğinden kaçınma."
+    },
+    {
+      "key": "motion",
+      "value": "140-220ms; yalnız opacity/renk/transform; prefers-reduced-motion kapatır.",
+      "explicit": false,
+      "rationale": "Onaylı hareket bütçesi."
+    },
+    {
+      "key": "content",
+      "value": "Türkçe; CV yok; işveren/müşteri adı yok; sektör + rol + yıl.",
+      "explicit": false,
+      "rationale": "Onaylı gizlilik ve içerik ilkeleri."
+    },
+    {
+      "key": "high-resolution",
+      "value": "Kapak 860px'te sabitlenir; 1600px+ genişlikte içerik 1320px, hero 104px; uzun ekranda DOSYA 02 görünür.",
+      "explicit": true,
+      "rationale": "Yüksek çözünürlüklü ekranlarda boşluk yerine devam sayfası görünür."
+    }
+  ]
+}

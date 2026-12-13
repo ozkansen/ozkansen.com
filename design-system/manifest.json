@@ -1,0 +1,155 @@
+{
+  "$schema": "./schema/manifest.schema.json",
+  "designSystemVersion": "0.3.0",
+  "schemaVersion": "1.0.0",
+  "status": "draft",
+  "name": "ozkansen.com — Editoryal Dosya",
+  "description": "ozkansen.com için editoryal, tek ekranlık kompakt kişisel dosya: kağıt zemin, mürekkep metin, tek koyu yeşil vurgu, Newsreader + Inter, kart yerine ince kurallar ve numaralı dizin.",
+  "createdAt": "2026-12-13T05:55:45.670Z",
+  "updatedAt": "2026-12-13T07:02:38.091Z",
+  "source": {
+    "type": "existing-project",
+    "evidence": [
+      "docs/superpowers/specs/2026-12-02-personal-site-design.md — editoryal yön, palet, tipografi, CV'siz kanıt ilkeleri",
+      "docs/superpowers/specs/2026-12-03-personal-blog-design.md — onaylı mimari; görsel dil ve ton korunuyor",
+      "internal/views/pages/home.templ — değiştirilecek stok demo ana sayfa (koyu slate + indigo, Alpine/htmx örnek kartları)",
+      "internal/views/layout/base.templ — mevcut koyu demo kabuğu",
+      "static/css/input.css — Tailwind v4 giriş noktası",
+      "README.md — boş; kurumsal kimlik metni yok"
+    ]
+  },
+  "themes": [
+    "light"
+  ],
+  "tokens": "tokens.json",
+  "preferences": "preferences.json",
+  "foundations": "FOUNDATIONS.md",
+  "guidelines": "AI-GUIDELINES.md",
+  "decisions": "DECISIONS.md",
+  "changelog": "CHANGELOG.md",
+  "preview": "preview/index.html",
+  "screens": "screens/",
+  "schema": {
+    "manifest": "schema/manifest.schema.json",
+    "tokens": "schema/tokens.schema.json"
+  },
+  "components": [
+    {
+      "name": "Masthead",
+      "file": "components/masthead.md",
+      "tokens": [
+        "color.canvas",
+        "color.text.primary",
+        "color.accent.primary",
+        "color.border.base",
+        "spacing.gutter",
+        "typography.body.family",
+        "motion.fast"
+      ]
+    },
+    {
+      "name": "HeroStatement",
+      "file": "components/herostatement.md",
+      "tokens": [
+        "typography.display.family",
+        "typography.hero.size",
+        "typography.hero.leading",
+        "typography.hero.tracking",
+        "typography.standfirst.size",
+        "color.text.primary",
+        "color.text.secondary",
+        "layout.reading"
+      ]
+    },
+    {
+      "name": "StatusBand",
+      "file": "components/statusband.md",
+      "tokens": [
+        "color.accent.primary",
+        "color.accent.contrast",
+        "typography.label.size",
+        "typography.label.tracking",
+        "spacing.lg",
+        "spacing.xl"
+      ]
+    },
+    {
+      "name": "SectionLabel",
+      "file": "components/sectionlabel.md",
+      "tokens": [
+        "typography.label.size",
+        "typography.label.tracking",
+        "color.text.secondary",
+        "color.border.base"
+      ]
+    },
+    {
+      "name": "IndexItem",
+      "file": "components/indexitem.md",
+      "tokens": [
+        "color.text.primary",
+        "color.text.secondary",
+        "color.border.base",
+        "color.accent.primary",
+        "typography.display.family",
+        "typography.label.size",
+        "spacing.md",
+        "motion.fast"
+      ]
+    },
+    {
+      "name": "FooterRail",
+      "file": "components/footerrail.md",
+      "tokens": [
+        "color.text.secondary"
+      ]
+    },
+    {
+      "name": "WorkLedgerRow",
+      "file": "components/workledgerrow.md",
+      "tokens": [
+        "color.text.primary"
+      ]
+    },
+    {
+      "name": "ExperienceStrip",
+      "file": "components/experiencestrip.md",
+      "tokens": [
+        "color.text.secondary"
+      ]
+    },
+    {
+      "name": "ContactBlock",
+      "file": "components/contactblock.md",
+      "tokens": [
+        "color.accent.primary"
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "name": "Compact Dossier Home",
+      "file": "patterns/compact-dossier-home.md",
+      "tokens": [
+        "layout.max"
+      ]
+    },
+    {
+      "name": "Index List",
+      "file": "patterns/index-list.md",
+      "tokens": [
+        "color.border.base",
+        "spacing.md",
+        "typography.label.size",
+        "motion.fast"
+      ]
+    },
+    {
+      "name": "Continuation Sheet",
+      "file": "patterns/continuation-sheet.md",
+      "tokens": [
+        "layout.coverMax"
+      ]
+    }
+  ]
+}
