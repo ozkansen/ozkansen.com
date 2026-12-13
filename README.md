@@ -99,6 +99,8 @@ docker compose up -d --build
 ```
 
 - `app` + `db` aynı compose’da; PostgreSQL 19 (`postgres:19-alpine`) kullanılır, migration’lar boot’ta uygulanır.
+- `db` host’a port açmaz; yerel geliştirmedeki ayrı Postgres konteyneriyle çakışmaz. `psql` için `docker compose exec db psql -U ozkansen -d ozkansen`.
+- `app` 8080’i kullanır; compose’tan önce yerel dev sunucusunu durdur.
 - Boş veritabanında ana sayfa örnek içerikle oluşturulur; `/admin/ana-sayfa` üzerinden düzenle.
 - PostgreSQL 17 veri dizini 19 ile doğrudan açılmaz; major yükseltmede `pg_dump` + restore gerekir.
 - `uploads` adlı named volume medya dosyalarını taşır.

@@ -5,8 +5,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ozkansen}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ozkansen}
       POSTGRES_DB: ${POSTGRES_DB:-ozkansen}
-    ports:
-      - "5432:5432"
+    # DB yalnızca compose ağında erişilir; host'a publish edilmez.
+    # Yerel geliştirmede ayrı Postgres konteyneri 5432'yi kullanabilir.
     volumes:
       # PostgreSQL 18+ imajları sürüm alt dizinini kendisi oluşturur.
       - pgdata:/var/lib/postgresql
