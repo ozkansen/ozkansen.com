@@ -1,5 +1,35 @@
 package admin
 
+import "ozkansen.com/internal/home"
+
+func projectFormAction(project home.Project, isNew bool) string {
+	if isNew {
+		return "/admin/projeler"
+	}
+	return "/admin/projeler/" + project.ID
+}
+
+func postFormAction(post home.PostDetail, isNew bool) string {
+	if isNew {
+		return "/admin/yazilar"
+	}
+	return "/admin/yazilar/" + post.ID
+}
+
+func projectFormTitle(isNew bool) string {
+	if isNew {
+		return "Yeni proje"
+	}
+	return "Projeyi düzenle"
+}
+
+func postFormTitle(isNew bool) string {
+	if isNew {
+		return "Yeni yazı"
+	}
+	return "Yazıyı düzenle"
+}
+
 func navClass(active bool) string {
 	if active {
 		return "border-b border-accent py-1 text-ink"

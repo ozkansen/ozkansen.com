@@ -39,6 +39,9 @@ templ Base(title, active, userEmail, csrfToken string) {
 					<nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm md:flex-col md:gap-1" aria-label="Yönetim gezinmesi">
 						<a class={ navClass(active == "dashboard") } href="/admin">Genel Bakış</a>
 						<a class={ navClass(active == "home") } href="/admin/ana-sayfa">Ana Sayfa</a>
+						<a class={ navClass(active == "posts") } href="/admin/yazilar">Yazılar</a>
+						<a class={ navClass(active == "projects") } href="/admin/projeler">Projeler</a>
+						<a class={ navClass(active == "account") } href="/admin/hesap">Hesap</a>
 						<a class="mt-2 border-b border-transparent py-1 text-accent hover:border-accent" href="/" target="_blank" rel="noopener">Siteyi gör ↗</a>
 					</nav>
 				</aside>

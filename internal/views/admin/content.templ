@@ -1,0 +1,305 @@
+package admin
+
+import (
+	"strconv"
+	"strings"
+
+	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/markdown"
+)
+
+templ ProjectList(userEmail, csrfToken string, projects []home.ProjectRow, saved bool) {
+	@Base("Projeler", "projects", userEmail, csrfToken) {
+		<header class="flex flex-wrap items-end justify-between gap-4">
+			<div class="max-w-[680px]">
+				<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik</p>
+				<h1 class="mt-2 font-display text-4xl leading-tight">Projeler</h1>
+				<p class="mt-2 text-sm leading-relaxed text-muted">Ana sayfada görünen işler ve detay sayfaları.</p>
+			</div>
+			<a class="border-b border-transparent bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover" href="/admin/projeler/yeni">Yeni proje</a>
+		</header>
+
+		if saved {
+			<p class="mt-6 border-l-2 border-accent bg-accent-subtle px-3 py-2 text-sm text-accent" role="status">Kaydedildi.</p>
+		}
+
+		<div class="mt-8 overflow-x-auto">
+			<table class="w-full min-w-[720px] border-collapse text-left text-sm">
+				<thead>
+					<tr class="border-b border-rule text-[11px] uppercase tracking-[0.12em] text-muted">
+						<th class="py-2 pr-4 font-medium">Proje</th>
+						<th class="py-2 pr-4 font-medium">Yıl</th>
+						<th class="py-2 pr-4 font-medium">Durum</th>
+						<th class="py-2 font-medium">Düzenle</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, project := range projects {
+						<tr class="border-b border-rule align-top">
+							<td class="py-3 pr-4">
+								<a class="font-medium hover:text-accent" href={ "/admin/projeler/" + project.ID + "/duzenle" }>{ project.Title }</a>
+								<span class="block text-xs text-muted">/{ project.Slug }</span>
+							</td>
+							<td class="py-3 pr-4 text-muted">
+								if project.Year > 0 {
+									{ strconv.Itoa(project.Year) }
+								} else {
+									—
+								}
+							</td>
+							<td class="py-3 pr-4">
+								@PublishedBadge(project.Published)
+								if project.Featured {
+									<span class="ml-2 text-[10px] uppercase tracking-[0.1em] text-accent">Öne çıkan</span>
+								}
+							</td>
+							<td class="py-3">
+								<a class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent" href={ "/admin/projeler/" + project.ID + "/duzenle" }>Düzenle ↗</a>
+							</td>
+						</tr>
+					}
+					if len(projects) == 0 {
+						<tr>
+							<td class="py-4 text-muted" colspan="4">Henüz proje yok. <a class="text-accent" href="/admin/projeler/yeni">İlk projeyi ekle.</a></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+templ ProjectForm(userEmail, csrfToken string, project home.Project, isNew bool, errorMessage string) {
+	@Base(projectFormTitle(isNew), "projects", userEmail, csrfToken) {
+		<header class="max-w-[760px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Projeler</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">{ projectFormTitle(isNew) }</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Başlık, özet ve Markdown içerik; ana sayfa sırası ayrıca yönetilir.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[820px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+
+		<form class="mt-8 max-w-[820px]" method="post" action={ projectFormAction(project, isNew) }>
+			<input type="hidden" name="_csrf" value={ csrfToken }/>
+
+			<div class="grid gap-4 sm:grid-cols-2">
+				@TextField("Başlık", "title", project.Title)
+				@TextField("Slug", "slug", project.Slug)
+				<div class="sm:col-span-2">
+					@TextArea("Özet", "summary", project.Summary, 2)
+				</div>
+			</div>
+
+			<div class="mt-5">
+				<label class="block">
+					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik (Markdown)</span>
+					<textarea class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 font-mono text-[13px] leading-relaxed focus:border-accent" name="content_md" rows="16">{ project.ContentMD }</textarea>
+				</label>
+			</div>
+
+			<div class="mt-5 grid gap-4 sm:grid-cols-2">
+				@TextField("Sektör", "sector", project.Sector)
+				@TextField("Rol", "role", project.Role)
+				@TextField("Yıl", "year", strconv.Itoa(project.Year))
+				@TextField("Stack (virgülle)", "stack", strings.Join(project.Stack, ", "))
+				@TextField("Sıra", "sort_order", strconv.Itoa(project.SortOrder))
+			</div>
+
+			<div class="mt-5 flex flex-wrap items-center gap-6 text-sm">
+				<label class="flex items-center gap-2 text-muted">
+					<input class="h-4 w-4 accent-accent" type="checkbox" name="featured" checked?={ project.Featured }/>
+					Öne çıkar
+				</label>
+				<label class="flex items-center gap-2 text-muted">
+					<input class="h-4 w-4 accent-accent" type="checkbox" name="published" checked?={ project.Published }/>
+					Yayında
+				</label>
+			</div>
+
+			<div class="mt-8 flex flex-wrap items-center gap-4 border-t border-rule pt-4">
+				<button type="submit" class="bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover">Kaydet</button>
+				<a class="text-sm text-muted hover:text-ink" href="/admin/projeler">Vazgeç</a>
+			</div>
+		</form>
+
+		if !isNew {
+			<form class="mt-10 max-w-[820px] border-t border-rule pt-4" method="post" action={ "/admin/projeler/" + project.ID + "/sil" } x-data="" @submit="if (!confirm('Bu proje kalıcı olarak silinsin mi?')) $event.preventDefault()">
+				<input type="hidden" name="_csrf" value={ csrfToken }/>
+				<button type="submit" class="border-b border-transparent text-xs uppercase tracking-[0.08em] text-danger hover:border-danger">Projeyi sil</button>
+			</form>
+		}
+	}
+}
+
+templ PostList(userEmail, csrfToken string, posts []home.PostRow, saved bool) {
+	@Base("Yazılar", "posts", userEmail, csrfToken) {
+		<header class="flex flex-wrap items-end justify-between gap-4">
+			<div class="max-w-[680px]">
+				<p class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik</p>
+				<h1 class="mt-2 font-display text-4xl leading-tight">Yazılar</h1>
+				<p class="mt-2 text-sm leading-relaxed text-muted">Yayınlanan yazılar ana sayfada en yeni dört tanesiyle görünür.</p>
+			</div>
+			<a class="border-b border-transparent bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover" href="/admin/yazilar/yeni">Yeni yazı</a>
+		</header>
+
+		if saved {
+			<p class="mt-6 border-l-2 border-accent bg-accent-subtle px-3 py-2 text-sm text-accent" role="status">Kaydedildi.</p>
+		}
+
+		<div class="mt-8 overflow-x-auto">
+			<table class="w-full min-w-[720px] border-collapse text-left text-sm">
+				<thead>
+					<tr class="border-b border-rule text-[11px] uppercase tracking-[0.12em] text-muted">
+						<th class="py-2 pr-4 font-medium">Yazı</th>
+						<th class="py-2 pr-4 font-medium">Tarih</th>
+						<th class="py-2 pr-4 font-medium">Durum</th>
+						<th class="py-2 font-medium">Düzenle</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, post := range posts {
+						<tr class="border-b border-rule align-top">
+							<td class="py-3 pr-4">
+								<a class="font-medium hover:text-accent" href={ "/admin/yazilar/" + post.ID + "/duzenle" }>{ post.Title }</a>
+								<span class="block text-xs text-muted">/{ post.Slug }</span>
+							</td>
+							<td class="py-3 pr-4 text-muted">
+								if post.PublishedAt != nil {
+									{ home.DateLabel(*post.PublishedAt) }
+								} else {
+									—
+								}
+							</td>
+							<td class="py-3 pr-4">
+								@PostStatusBadge(post.Status)
+							</td>
+							<td class="py-3">
+								<a class="border-b border-transparent text-[11px] uppercase tracking-[0.08em] text-accent hover:border-accent" href={ "/admin/yazilar/" + post.ID + "/duzenle" }>Düzenle ↗</a>
+							</td>
+						</tr>
+					}
+					if len(posts) == 0 {
+						<tr>
+							<td class="py-4 text-muted" colspan="4">Henüz yazı yok. <a class="text-accent" href="/admin/yazilar/yeni">İlk yazıyı ekle.</a></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+templ PostForm(userEmail, csrfToken string, post home.PostDetail, isNew bool, errorMessage string) {
+	@Base(postFormTitle(isNew), "posts", userEmail, csrfToken) {
+		<header class="max-w-[760px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Yazılar</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">{ postFormTitle(isNew) }</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Markdown içerik; okuma süresi kaydetmede otomatik hesaplanır.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[980px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+
+		<form class="mt-8 max-w-[980px]" method="post" action={ postFormAction(post, isNew) }>
+			<input type="hidden" name="_csrf" value={ csrfToken }/>
+
+			<div class="grid gap-4 sm:grid-cols-2">
+				@TextField("Başlık", "title", post.Title)
+				@TextField("Slug", "slug", post.Slug)
+				<div class="sm:col-span-2">
+					@TextArea("Özet", "excerpt", post.Excerpt, 2)
+				</div>
+				<label class="block">
+					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Durum</span>
+					<select class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent" name="status">
+						<option value="draft" selected?={ post.Status != "published" }>Taslak</option>
+						<option value="published" selected?={ post.Status == "published" }>Yayında</option>
+					</select>
+				</label>
+			</div>
+
+			<div class="mt-5 grid gap-5 lg:grid-cols-2">
+				<label class="block">
+					<span class="text-[11px] uppercase tracking-[0.14em] text-muted">İçerik (Markdown)</span>
+					<textarea
+						class="mt-1 w-full resize-y border border-rule bg-canvas px-3 py-2 font-mono text-[13px] leading-relaxed focus:border-accent"
+						name="content_md"
+						rows="20"
+						hx-post="/admin/onizleme"
+						hx-trigger="keyup changed delay:500ms"
+						hx-target="#post-preview"
+						hx-swap="innerHTML"
+						hx-include="closest form"
+					>{ post.ContentMD }</textarea>
+				</label>
+				<div>
+					<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Önizleme</p>
+					<div id="post-preview" class="prose-editorial mt-1 min-h-[28rem] border border-rule bg-surface px-4 py-3">
+						@markdown.Render(post.ContentMD)
+					</div>
+				</div>
+			</div>
+
+			<div class="mt-8 flex flex-wrap items-center gap-4 border-t border-rule pt-4">
+				<button type="submit" class="bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover">Kaydet</button>
+				<a class="text-sm text-muted hover:text-ink" href="/admin/yazilar">Vazgeç</a>
+				if post.ReadingMinutes > 0 {
+					<span class="text-xs text-muted">{ strconv.Itoa(post.ReadingMinutes) } dk okuma</span>
+				}
+			</div>
+		</form>
+
+		if !isNew {
+			<form class="mt-10 max-w-[980px] border-t border-rule pt-4" method="post" action={ "/admin/yazilar/" + post.ID + "/sil" } x-data="" @submit="if (!confirm('Bu yazı kalıcı olarak silinsin mi?')) $event.preventDefault()">
+				<input type="hidden" name="_csrf" value={ csrfToken }/>
+				<button type="submit" class="border-b border-transparent text-xs uppercase tracking-[0.08em] text-danger hover:border-danger">Yazıyı sil</button>
+			</form>
+		}
+	}
+}
+
+templ Account(userEmail, csrfToken string, errorMessage string) {
+	@Base("Hesap", "account", userEmail, csrfToken) {
+		<header class="max-w-[680px]">
+			<p class="text-[11px] uppercase tracking-[0.14em] text-muted">Hesap</p>
+			<h1 class="mt-2 font-display text-4xl leading-tight">Şifre</h1>
+			<p class="mt-2 text-sm leading-relaxed text-muted">Şifre değişince diğer oturumlar düşer; bu oturum da yeniden giriş ister.</p>
+		</header>
+
+		if errorMessage != "" {
+			<div class="mt-6 max-w-[520px] border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+		}
+
+		<form class="mt-8 max-w-[520px] space-y-4" method="post" action="/admin/hesap">
+			<input type="hidden" name="_csrf" value={ csrfToken }/>
+			<label class="block">
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Mevcut şifre</span>
+				<input class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent" type="password" name="current_password" autocomplete="current-password" required/>
+			</label>
+			<label class="block">
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Yeni şifre</span>
+				<input class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent" type="password" name="new_password" autocomplete="new-password" minlength="12" required/>
+			</label>
+			<label class="block">
+				<span class="text-[11px] uppercase tracking-[0.14em] text-muted">Yeni şifre (tekrar)</span>
+				<input class="mt-1 w-full border border-rule bg-canvas px-3 py-2 text-sm focus:border-accent" type="password" name="new_password_confirm" autocomplete="new-password" minlength="12" required/>
+			</label>
+			<button type="submit" class="bg-accent px-4 py-2 text-sm text-canvas transition-colors hover:bg-accent-hover">Şifreyi güncelle</button>
+		</form>
+	}
+}
+
+templ MarkdownBody(source string) {
+	@markdown.Render(source)
+}
+
+templ PublishedBadge(published bool) {
+	if published {
+		<span class="border border-accent px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-accent">Yayında</span>
+	} else {
+		<span class="border border-rule-strong px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-muted">Taslak</span>
+	}
+}

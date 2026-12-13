@@ -1,6 +1,6 @@
 package admin
 
-templ Login(email, errorMessage, csrfToken string) {
+templ Login(email, errorMessage, notice, csrfToken string) {
 	<!DOCTYPE html>
 	<html lang="tr">
 		<head>
@@ -25,6 +25,9 @@ templ Login(email, errorMessage, csrfToken string) {
 
 					if errorMessage != "" {
 						<div class="mt-5 border-l-2 border-danger bg-surface-subtle px-3 py-2 text-sm text-danger" role="alert">{ errorMessage }</div>
+					}
+					if notice != "" {
+						<div class="mt-5 border-l-2 border-accent bg-accent-subtle px-3 py-2 text-sm text-accent" role="status">{ notice }</div>
 					}
 
 					<form method="post" action="/admin/giris" class="mt-6 space-y-4">

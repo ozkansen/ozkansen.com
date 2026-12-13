@@ -57,7 +57,7 @@ func HomeViewFrom(h home.Home) HomeView {
 			Year:    year,
 			Sector:  work.Sector,
 			Stack:   strings.Join(work.Stack, " · "),
-			Href:    "#isler",
+			Href:    "/projeler/" + work.Slug,
 		})
 	}
 
@@ -67,7 +67,7 @@ func HomeViewFrom(h home.Home) HomeView {
 			Title:     post.Title,
 			DateLabel: home.DateLabel(post.PublishedAt),
 			DateISO:   post.PublishedAt.Format("2006-01-02"),
-			Href:      "#yazilar",
+			Href:      "/yazilar/" + post.Slug,
 		})
 	}
 

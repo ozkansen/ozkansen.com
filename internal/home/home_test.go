@@ -1,6 +1,7 @@
 package home
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -18,6 +19,28 @@ func TestDateLabelUsesTurkishMonths(t *testing.T) {
 		if got := DateLabel(test.date); got != test.want {
 			t.Errorf("DateLabel(%s) = %q, beklenen %q", test.date, got, test.want)
 		}
+	}
+}
+
+func TestSlugifyHandlesTurkishCharacters(t *testing.T) {
+	tests := map[string]string{
+		"Yüksek trafikli kamu API’si": "yuksek-trafikli-kamu-api-si",
+		"Çığlık Şöleni":               "ciglik-soleni",
+		"  Go’da graceful shutdown ":  "go-da-graceful-shutdown",
+	}
+	for input, want := range tests {
+		if got := Slugify(input); got != want {
+			t.Errorf("Slugify(%q) = %q, beklenen %q", input, got, want)
+		}
+	}
+}
+
+func TestReadingMinutesMinimumOne(t *testing.T) {
+	if got := ReadingMinutes(""); got != 1 {
+		t.Errorf("boş içerik = %d, beklenen 1", got)
+	}
+	if got := ReadingMinutes(strings.Repeat("kelime ", 450)); got != 3 {
+		t.Errorf("450 kelime = %d, beklenen 3", got)
 	}
 }
 

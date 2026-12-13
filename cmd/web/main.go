@@ -38,7 +38,7 @@ const shutdownTimeout = 10 * time.Second
 // yapılır ki bu fonksiyon çevresel değişkene bağımlı olmasın.
 type homeProvider func(context.Context) (pages.HomeView, error)
 
-func newRouter(logger *slog.Logger, staticRoot string, home homeProvider, adminApp *adminapp.App) (*chi.Mux, error) {
+func newRouter(logger *slog.Logger, staticRoot string, homePage homeProvider, adminApp *adminapp.App, content *home.Store) (*chi.Mux, error) {
 	r := chi.NewRouter()
 
 	// Middleware zinciri: stdlib uyumlu imza (func(http.Handler) http.Handler)
@@ -64,8 +64,12 @@ func newRouter(logger *slog.Logger, staticRoot string, home homeProvider, adminA
 	// 2. Sayfa ve API Route'ları
 	// chi'de metot-kayıtlı route'lar diğer metotlara otomatik 405 + Allow döner;
 	// bilinmeyen yollar NotFound handler'a (404) gider — catch-all önceliği tuzağı yoktur.
-	r.Get("/", homePageHandler(logger, home))
+	r.Get("/", homePageHandler(logger, homePage))
 	r.Get("/api/status", apiStatusHandler)
+	if content != nil {
+		r.Get("/projeler/{slug}", projectPageHandler(logger, content))
+		r.Get("/yazilar/{slug}", postPageHandler(logger, content))
+	}
 	if adminApp != nil {
 		adminApp.Mount(r)
 	}
@@ -86,6 +90,38 @@ func homePageHandler(logger *slog.Logger, provider homeProvider) http.HandlerFun
 	}
 }
 
+func projectPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		project, err := store.ProjectBySlug(r.Context(), chi.URLParam(r, "slug"))
+		if errors.Is(err, home.ErrNotFound) {
+			templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP(w, r)
+			return
+		}
+		if err != nil {
+			logger.Error("Proje yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		templ.Handler(pages.ProjectDetail(project)).ServeHTTP(w, r)
+	}
+}
+
+func postPageHandler(logger *slog.Logger, store *home.Store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		post, err := store.PostBySlug(r.Context(), chi.URLParam(r, "slug"))
+		if errors.Is(err, home.ErrNotFound) {
+			templ.Handler(pages.NotFound(), templ.WithStatus(http.StatusNotFound)).ServeHTTP(w, r)
+			return
+		}
+		if err != nil {
+			logger.Error("Yazı yüklenemedi", slog.String("error", err.Error()))
+			http.Error(w, "Sayfa yüklenemedi", http.StatusInternalServerError)
+			return
+		}
+		templ.Handler(pages.PostDetail(post)).ServeHTTP(w, r)
+	}
+}
+
 func main() {
 	// APP_ENV=production ile JSON + Info seviyesine geçilir; aksi halde
 	// renkli metin + Debug seviyesi kullanılır.
@@ -101,7 +137,10 @@ func main() {
 	provider := homeProvider(func(context.Context) (pages.HomeView, error) {
 		return pages.SampleHome(), nil
 	})
-	var adminApp *adminapp.App
+	var (
+		adminApp     *adminapp.App
+		contentStore *home.Store
+	)
 
 	if cfg.DatabaseURL != "" {
 		startupCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -123,6 +162,7 @@ func main() {
 		defer pool.Close()
 
 		store := home.NewStore(pool)
+		contentStore = store
 		if _, err := store.Load(startupCtx); err != nil {
 			switch {
 			case errors.Is(err, home.ErrNotFound) && !cfg.IsProduction():
@@ -165,7 +205,7 @@ func main() {
 		logger.Warn("DATABASE_URL yok; örnek içerik kullanılıyor")
 	}
 
-	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp)
+	r, err := newRouter(logger, cfg.StaticDir, provider, adminApp, contentStore)
 	if err != nil {
 		logger.Error("Router kurulamadı (statik varlıklar yüklenemedi)", slog.String("error", err.Error()))
 		os.Exit(1)

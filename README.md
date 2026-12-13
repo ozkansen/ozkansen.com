@@ -36,8 +36,16 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/admin/giris`: e-posta + şifre; argon2id hash, PostgreSQL oturumu, CSRF ve 5/15dk giriş sınırı.
 - `/admin`: proje/yazı sayaçları.
 - `/admin/ana-sayfa`: kapak, şu an, hakkımda, deneyim ve iletişim metinleri; proje sırası/öne çıkarma/yayın ve yazı yayın durumu.
+- `/admin/projeler` ve `/admin/yazilar`: tam CRUD; Markdown içerik, slug, özet, sıra, durum. Yazı editöründe htmx canlı Markdown önizleme.
+- `/admin/hesap`: şifre değiştirme; diğer oturumlar `session_epoch` ile düşer.
 - Kaydetmeler htmx ile yerinde; formda kaydedilmemiş değişiklik uyarısı Alpine ile.
 - Üretimde `__Host-session`, `Secure` ve `HttpOnly` çerez; `COOKIE_SECURE=true`.
+
+## Public rotalar
+
+- `/` kapak + devam sayfası.
+- `/projeler/{slug}` ve `/yazilar/{slug}`: Markdown detay sayfaları, 404 fallback.
+- `/rss.xml`, `/sitemap.xml`, `/robots.txt` sonraki fazda.
 
 ## Komutlar
 

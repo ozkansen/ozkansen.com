@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -25,6 +26,7 @@ type Work struct {
 	Slug      string
 	Title     string
 	Summary   string
+	ContentMD string
 	Sector    string
 	Role      string
 	Year      int
@@ -35,10 +37,40 @@ type Work struct {
 
 // Post, ana sayfada gösterilen yazı özetidir.
 type Post struct {
-	Slug        string
-	Title       string
-	Excerpt     string
-	PublishedAt time.Time
+	Slug           string
+	Title          string
+	Excerpt        string
+	ContentMD      string
+	PublishedAt    time.Time
+	ReadingMinutes int
+}
+
+// Project, panelde ve detay sayfasında kullanılan tam proje kaydıdır.
+type Project struct {
+	ID        string
+	Slug      string
+	Title     string
+	Summary   string
+	ContentMD string
+	Sector    string
+	Role      string
+	Year      int
+	Stack     []string
+	SortOrder int
+	Featured  bool
+	Published bool
+}
+
+// PostDetail, panelde ve detay sayfasında kullanılan tam yazı kaydıdır.
+type PostDetail struct {
+	ID             string
+	Slug           string
+	Title          string
+	Excerpt        string
+	ContentMD      string
+	Status         string
+	PublishedAt    *time.Time
+	ReadingMinutes int
 }
 
 // Experience, şirket adı vermeden deneyim satırıdır.
@@ -250,4 +282,40 @@ var trMonths = [...]string{
 func DateLabel(t time.Time) string {
 	t = t.Local()
 	return fmt.Sprintf("%d %s %d", t.Day(), trMonths[t.Month()-1], t.Year())
+}
+
+// Slugify, Türkçe karakterleri ASCII karşılıklarına çevirip URL slug'ı üretir.
+func Slugify(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	replacer := strings.NewReplacer(
+		"ç", "c", "ğ", "g", "ı", "i", "ö", "o", "ş", "s", "ü", "u",
+		"â", "a", "î", "i", "û", "u", "'", "",
+	)
+	value = replacer.Replace(value)
+
+	var builder strings.Builder
+	lastDash := false
+	for _, r := range value {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			builder.WriteRune(r)
+			lastDash = false
+		default:
+			if !lastDash {
+				builder.WriteByte('-')
+				lastDash = true
+			}
+		}
+	}
+	return strings.Trim(builder.String(), "-")
+}
+
+// ReadingMinutes, 200 kelime/dk varsayımıyla en az 1 dakika döndürür.
+func ReadingMinutes(content string) int {
+	words := len(strings.Fields(content))
+	minutes := (words + 199) / 200
+	if minutes < 1 {
+		return 1
+	}
+	return minutes
 }

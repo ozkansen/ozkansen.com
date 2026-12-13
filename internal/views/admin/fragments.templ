@@ -15,7 +15,7 @@ templ SaveStatus(saved bool, message string) {
 }
 
 templ ProjectRowForm(csrfToken string, project home.ProjectRow, saved bool) {
-	<form method="post" action={ "/admin/projeler/" + project.ID } hx-post={ "/admin/projeler/" + project.ID } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+	<form method="post" action={ "/admin/projeler/" + project.ID + "/durum" } hx-post={ "/admin/projeler/" + project.ID + "/durum" } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
 		<input type="hidden" name="_csrf" value={ csrfToken }/>
 		<label class="flex items-center gap-1.5 text-muted">
 			<input class="h-3.5 w-3.5 accent-accent" type="checkbox" name="featured" checked?={ project.Featured }/>
@@ -37,7 +37,7 @@ templ ProjectRowForm(csrfToken string, project home.ProjectRow, saved bool) {
 }
 
 templ PostStatusForm(csrfToken string, post home.PostRow) {
-	<form method="post" action={ "/admin/yazilar/" + post.ID } hx-post={ "/admin/yazilar/" + post.ID } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-3">
+	<form method="post" action={ "/admin/yazilar/" + post.ID + "/durum" } hx-post={ "/admin/yazilar/" + post.ID + "/durum" } hx-target="this" hx-swap="outerHTML" class="flex flex-wrap items-center gap-3">
 		<input type="hidden" name="_csrf" value={ csrfToken }/>
 		<input type="hidden" name="status" value={ nextPostStatus(post.Status) }/>
 		@PostStatusBadge(post.Status)

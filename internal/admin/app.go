@@ -56,8 +56,27 @@ func (a *App) Mount(r chi.Router) {
 			r.Get("/", a.dashboard)
 			r.Get("/ana-sayfa", a.homeEditor)
 			r.Post("/ana-sayfa", a.updateHome)
-			r.Post("/projeler/{id}", a.updateProject)
-			r.Post("/yazilar/{id}", a.updatePost)
+
+			r.Get("/projeler", a.projectList)
+			r.Get("/projeler/yeni", a.projectNew)
+			r.Get("/projeler/{id}/duzenle", a.projectEdit)
+			r.Post("/projeler", a.projectCreate)
+			r.Post("/projeler/{id}/duzenle", a.projectUpdate)
+			r.Post("/projeler/{id}/durum", a.updateProjectFlags)
+			r.Post("/projeler/{id}/sil", a.projectDelete)
+
+			r.Get("/yazilar", a.postList)
+			r.Get("/yazilar/yeni", a.postNew)
+			r.Get("/yazilar/{id}/duzenle", a.postEdit)
+			r.Post("/yazilar", a.postCreate)
+			r.Post("/yazilar/{id}/duzenle", a.postUpdate)
+			r.Post("/yazilar/{id}/durum", a.updatePostStatus)
+			r.Post("/yazilar/{id}/sil", a.postDelete)
+			r.Post("/onizleme", a.previewMarkdown)
+
+			r.Get("/hesap", a.account)
+			r.Post("/hesap", a.updatePassword)
+
 			r.Post("/cikis", a.logout)
 		})
 	})
@@ -70,7 +89,11 @@ func (a *App) loginPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	csrf := auth.CSRFToken(ctx, a.sessions)
-	render(w, r, http.StatusOK, adminviews.Login("", "", csrf))
+	notice := ""
+	if r.URL.Query().Get("sifre") == "1" {
+		notice = "Şifre güncellendi. Yeniden giriş yap."
+	}
+	render(w, r, http.StatusOK, adminviews.Login("", "", notice, csrf))
 }
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
@@ -129,7 +152,7 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) renderLoginError(w http.ResponseWriter, r *http.Request, email, message string, status int) {
 	csrf := auth.CSRFToken(r.Context(), a.sessions)
-	render(w, r, status, adminviews.Login(email, message, csrf))
+	render(w, r, status, adminviews.Login(email, message, "", csrf))
 }
 
 func (a *App) logout(w http.ResponseWriter, r *http.Request) {
@@ -211,7 +234,7 @@ func (a *App) updateHome(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/ana-sayfa?kaydedildi=1", http.StatusSeeOther)
 }
 
-func (a *App) updateProject(w http.ResponseWriter, r *http.Request) {
+func (a *App) updateProjectFlags(w http.ResponseWriter, r *http.Request) {
 	if !auth.ValidateCSRF(r, a.sessions) {
 		a.fragmentError(w, r, "Oturum doğrulanamadı.", http.StatusForbidden)
 		return
@@ -227,7 +250,7 @@ func (a *App) updateProject(w http.ResponseWriter, r *http.Request) {
 		SortOrder: sortOrder,
 		Published: r.FormValue("published") == "on",
 	}
-	if err := a.home.UpdateProject(r.Context(), project.ID, project.Featured, project.SortOrder, project.Published); err != nil {
+	if err := a.home.UpdateProjectFlags(r.Context(), project.ID, project.Featured, project.SortOrder, project.Published); err != nil {
 		a.logger.Error("proje güncellenemedi", slog.String("error", err.Error()))
 		a.fragmentError(w, r, "Proje kaydedilemedi.", http.StatusInternalServerError)
 		return
@@ -241,7 +264,7 @@ func (a *App) updateProject(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/ana-sayfa", http.StatusSeeOther)
 }
 
-func (a *App) updatePost(w http.ResponseWriter, r *http.Request) {
+func (a *App) updatePostStatus(w http.ResponseWriter, r *http.Request) {
 	if !auth.ValidateCSRF(r, a.sessions) {
 		a.fragmentError(w, r, "Oturum doğrulanamadı.", http.StatusForbidden)
 		return

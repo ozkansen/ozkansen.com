@@ -110,11 +110,12 @@ ON CONFLICT (id) DO UPDATE SET
 
 	for _, work := range content.Works {
 		_, err := pool.Exec(ctx, `
-INSERT INTO projects (slug, title, summary, sector, role, year, stack, sort_order, featured, published)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, true, true)
+INSERT INTO projects (slug, title, summary, content_md, sector, role, year, stack, sort_order, featured, published)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, true)
 ON CONFLICT (slug) DO UPDATE SET
     title = EXCLUDED.title,
     summary = EXCLUDED.summary,
+    content_md = EXCLUDED.content_md,
     sector = EXCLUDED.sector,
     role = EXCLUDED.role,
     year = EXCLUDED.year,
@@ -123,7 +124,7 @@ ON CONFLICT (slug) DO UPDATE SET
     featured = EXCLUDED.featured,
     published = true,
     updated_at = now()`,
-			work.Slug, work.Title, work.Summary, work.Sector, work.Role,
+			work.Slug, work.Title, work.Summary, work.ContentMD, work.Sector, work.Role,
 			work.Year, work.Stack, work.SortOrder,
 		)
 		if err != nil {
@@ -134,15 +135,17 @@ ON CONFLICT (slug) DO UPDATE SET
 
 	for _, post := range content.Posts {
 		_, err := pool.Exec(ctx, `
-INSERT INTO posts (slug, title, excerpt, status, published_at)
-VALUES ($1, $2, $3, 'published', $4)
+INSERT INTO posts (slug, title, excerpt, content_md, status, published_at, reading_minutes)
+VALUES ($1, $2, $3, $4, 'published', $5, $6)
 ON CONFLICT (slug) DO UPDATE SET
     title = EXCLUDED.title,
     excerpt = EXCLUDED.excerpt,
+    content_md = EXCLUDED.content_md,
     status = 'published',
     published_at = EXCLUDED.published_at,
+    reading_minutes = EXCLUDED.reading_minutes,
     updated_at = now()`,
-			post.Slug, post.Title, post.Excerpt, post.PublishedAt,
+			post.Slug, post.Title, post.Excerpt, post.ContentMD, post.PublishedAt, post.ReadingMinutes,
 		)
 		if err != nil {
 			logger.Error("yazı seed edilemedi", slog.String("slug", post.Slug), slog.String("error", err.Error()))

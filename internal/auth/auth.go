@@ -93,6 +93,22 @@ RETURNING id::text, email, password_hash, name, session_epoch`,
 	return user, nil
 }
 
+func (s *Store) UpdatePassword(ctx context.Context, id, passwordHash string) (int, error) {
+	var epoch int
+	err := s.pool.QueryRow(ctx, `
+UPDATE users
+SET password_hash = $2, session_epoch = session_epoch + 1, updated_at = now()
+WHERE id = $1::uuid
+RETURNING session_epoch`, id, passwordHash).Scan(&epoch)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrUserNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("şifre güncellemesi: %w", err)
+	}
+	return epoch, nil
+}
+
 func (s *Store) TouchLogin(ctx context.Context, id string) error {
 	_, err := s.pool.Exec(ctx, `UPDATE users SET last_login_at = now(), updated_at = now() WHERE id = $1::uuid`, id)
 	if err != nil {

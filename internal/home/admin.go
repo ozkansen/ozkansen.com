@@ -152,7 +152,7 @@ WHERE id = 1`,
 	return nil
 }
 
-func (s *Store) UpdateProject(ctx context.Context, id string, featured bool, sortOrder int, published bool) error {
+func (s *Store) UpdateProjectFlags(ctx context.Context, id string, featured bool, sortOrder int, published bool) error {
 	tag, err := s.pool.Exec(ctx, `
 UPDATE projects
 SET featured = $2, sort_order = $3, published = $4, updated_at = now()
