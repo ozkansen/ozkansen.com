@@ -67,6 +67,10 @@ templ Base(meta Meta) {
 				{ children... }
 			</main>
 			@ui.FooterRail(meta.Name, time.Now().Year(), meta.Locale)
+
+			@ui.Lightbox()
+
+			<script src="/static/js/lightbox.js" defer></script>
 		</body>
 	</html>
 }

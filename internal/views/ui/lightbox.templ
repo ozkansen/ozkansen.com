@@ -1,0 +1,26 @@
+package ui
+
+// Lightbox, public ve admin önizlemelerinde görsel inceleme katmanını üretir.
+// Davranış static/js/lightbox.js içindedir.
+templ Lightbox() {
+	<div id="lightbox" class="lightbox" hidden>
+		<button type="button" class="lightbox-scrim" data-lightbox-close aria-label="Görseli kapat"></button>
+		<div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Görsel inceleme">
+			<div class="lightbox-bar">
+				<p class="lightbox-caption" data-lightbox-caption></p>
+				<div class="lightbox-controls">
+					<button type="button" class="lightbox-button" data-lightbox-zoom-out aria-label="Uzaklaştır">−</button>
+					<span class="lightbox-zoom" data-lightbox-zoom>100%</span>
+					<button type="button" class="lightbox-button" data-lightbox-zoom-in aria-label="Yakınlaştır">+</button>
+					<button type="button" class="lightbox-button" data-lightbox-reset>Sığdır</button>
+					<a class="lightbox-button" data-lightbox-original href="#" target="_blank" rel="noopener">Orijinal ↗</a>
+					<button type="button" class="lightbox-button lightbox-close" data-lightbox-close aria-label="Kapat">Kapat ×</button>
+				</div>
+			</div>
+			<div class="lightbox-stage" data-lightbox-stage>
+				<img class="lightbox-image" data-lightbox-image src="" alt="" draggable="false"/>
+			</div>
+			<p class="lightbox-hint">Sürükle · tekerlek veya +/− ile yakınlaştır · Esc kapat</p>
+		</div>
+	</div>
+}

@@ -66,7 +66,8 @@ func (r *imageRenderer) renderImage(w util.BufWriter, source []byte, node ast.No
 	if title != "" {
 		_, _ = w.WriteString("<figure>")
 	}
-	_, _ = fmt.Fprintf(w, `<img src="%s" alt="%s" loading="lazy" decoding="async">`,
+	_, _ = fmt.Fprintf(w, `<a class="lightbox-open" href="%s" data-lightbox-src="%s" data-lightbox-alt="%s" data-lightbox-caption="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>`,
+		html.EscapeString(dest), html.EscapeString(dest), html.EscapeString(alt), html.EscapeString(title),
 		html.EscapeString(dest), html.EscapeString(alt))
 	if title != "" {
 		_, _ = fmt.Fprintf(w, `<figcaption>%s</figcaption></figure>`, html.EscapeString(title))

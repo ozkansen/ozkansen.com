@@ -1,5 +1,7 @@
 package admin
 
+import "ozkansen.com/internal/views/ui"
+
 templ Base(title, active, userEmail, csrfToken string) {
 	<!DOCTYPE html>
 	<html lang="tr">
@@ -16,6 +18,7 @@ templ Base(title, active, userEmail, csrfToken string) {
 			<script src="/static/js/hx-alpine-compat_4.0.1.min.js" defer></script>
 			<script src="/static/js/alpinejs_3.17.5.min.js" defer></script>
 			<script src="/static/js/admin.js" defer></script>
+			<script src="/static/js/lightbox.js" defer></script>
 		</head>
 		<body class="min-h-svh bg-canvas font-sans text-ink antialiased">
 			<a class="skip-link" href="#admin-main">İçeriğe geç</a>
@@ -52,6 +55,7 @@ templ Base(title, active, userEmail, csrfToken string) {
 					{ children... }
 				</main>
 			</div>
+			@ui.Lightbox()
 		</body>
 	</html>
 }

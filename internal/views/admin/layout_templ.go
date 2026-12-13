@@ -9,6 +9,8 @@ package admin
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "ozkansen.com/internal/views/ui"
+
 func Base(title, active, userEmail, csrfToken string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -34,20 +36,20 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 11, Col: 17}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 13, Col: 17}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " · Yönetim</title><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/htmx_4.0.1.min.js\" defer></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\" defer></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script><script src=\"/static/js/admin.js\" defer></script></head><body class=\"min-h-svh bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#admin-main\">İçeriğe geç</a><header class=\"border-b border-rule\"><div class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-3\"><div class=\"flex items-baseline gap-3\"><a class=\"font-display text-lg leading-none\" href=\"/admin\">Özkan Şen</a> <span class=\"text-[11px] uppercase tracking-[0.14em] text-muted\">Yönetim</span></div><div class=\"flex items-center gap-4 text-xs text-muted\"><span class=\"max-w-[220px] truncate\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " · Yönetim</title><link rel=\"preload\" href=\"/static/fonts/newsreader-400-normal.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"/static/fonts/inter-400.woff\" as=\"font\" type=\"font/woff\" crossorigin=\"anonymous\"><link rel=\"stylesheet\" href=\"/static/css/styles.css\"><script src=\"/static/js/htmx_4.0.1.min.js\" defer></script><script src=\"/static/js/hx-alpine-compat_4.0.1.min.js\" defer></script><script src=\"/static/js/alpinejs_3.17.5.min.js\" defer></script><script src=\"/static/js/admin.js\" defer></script><script src=\"/static/js/lightbox.js\" defer></script></head><body class=\"min-h-svh bg-canvas font-sans text-ink antialiased\"><a class=\"skip-link\" href=\"#admin-main\">İçeriğe geç</a><header class=\"border-b border-rule\"><div class=\"mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-3\"><div class=\"flex items-baseline gap-3\"><a class=\"font-display text-lg leading-none\" href=\"/admin\">Özkan Şen</a> <span class=\"text-[11px] uppercase tracking-[0.14em] text-muted\">Yönetim</span></div><div class=\"flex items-center gap-4 text-xs text-muted\"><span class=\"max-w-[220px] truncate\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(userEmail)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 29, Col: 54}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 32, Col: 54}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -60,7 +62,7 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templruntime.NewAttributeExpression(csrfToken).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 31, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/admin/layout.templ`, Line: 34, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -314,7 +316,15 @@ func Base(title, active, userEmail, csrfToken string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</main></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</main></div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = ui.Lightbox().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

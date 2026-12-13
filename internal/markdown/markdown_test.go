@@ -12,6 +12,8 @@ func TestRenderImageAddsFigureAndLazyLoading(t *testing.T) {
 	}
 	for _, want := range []string{
 		"<figure>",
+		`class="lightbox-open"`,
+		`data-lightbox-caption="Kamu paneli"`,
 		`src="/uploads/a.webp"`,
 		`alt="Kamu API’si"`,
 		`loading="lazy"`,

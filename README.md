@@ -50,6 +50,7 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/uploads/{ad}` immutable cache ile sunulur; CSP yalnızca self görsellere izin verir.
 - Markdown: `![alt](/uploads/ad.webp "caption")`; caption varsa `<figure>/<figcaption>` olarak render edilir, görseller lazy yüklenir.
 - İçerikte kullanılan görsel silinemez; önce Markdown’dan kaldırılmalı.
+- Görsele tıklayınca tam ekran inceleme açılır: +/−, tekerlek, sürükleme, “Sığdır”, “Orijinal” ve Esc. Klavye odağı overlay içinde kalır; kapanınca görsele döner.
 
 ## Public rotalar
 
