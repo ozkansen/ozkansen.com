@@ -3,6 +3,7 @@ package pages
 import (
 	"fmt"
 
+	"ozkansen.com/internal/i18n"
 	"ozkansen.com/internal/seo"
 	"ozkansen.com/internal/views/layout"
 	"ozkansen.com/internal/views/ui"
@@ -18,6 +19,8 @@ templ Home(v HomeView) {
 		OGType:             "website",
 		GoogleVerification: v.GoogleVerification,
 		BingVerification:   v.BingVerification,
+		Locale:             v.Locale,
+		Alternates:         selfAlternates(absoluteURL(v.SiteURL, i18n.HomePath(v.Locale))),
 	}) {
 		@seo.JSONLD(seo.Person(v.Name, absoluteURL(v.SiteURL, "/"), v.SEODescription, v.SameAs))
 		@seo.JSONLD(seo.WebSite(v.Name, absoluteURL(v.SiteURL, "/"), v.SEODescription))

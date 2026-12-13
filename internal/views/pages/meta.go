@@ -4,8 +4,16 @@ import (
 	"strings"
 
 	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/i18n"
 	"ozkansen.com/internal/views/layout"
 )
+
+func selfAlternates(canonical string) []layout.Alternate {
+	return []layout.Alternate{
+		{Lang: "tr", Href: canonical},
+		{Lang: "x-default", Href: canonical},
+	}
+}
 
 func siteName(site home.SiteMeta) string {
 	if strings.TrimSpace(site.Name) != "" {
@@ -30,6 +38,8 @@ func ProjectMeta(project home.Project, site home.SiteMeta, siteURL string) layou
 		OGType:             "article",
 		GoogleVerification: site.GoogleVerification,
 		BingVerification:   site.BingVerification,
+		Locale:             i18n.TR,
+		Alternates:         selfAlternates(absoluteURL(siteURL, "/projeler/"+project.Slug)),
 	}
 }
 
@@ -49,6 +59,8 @@ func PostMeta(post home.PostDetail, site home.SiteMeta, siteURL string) layout.M
 		OGType:             "article",
 		GoogleVerification: site.GoogleVerification,
 		BingVerification:   site.BingVerification,
+		Locale:             i18n.TR,
+		Alternates:         selfAlternates(absoluteURL(siteURL, "/yazilar/"+post.Slug)),
 	}
 }
 
@@ -67,5 +79,7 @@ func AboutMeta(view HomeView) layout.Meta {
 		OGType:             "profile",
 		GoogleVerification: view.GoogleVerification,
 		BingVerification:   view.BingVerification,
+		Locale:             view.Locale,
+		Alternates:         selfAlternates(absoluteURL(view.SiteURL, i18n.AboutPath(view.Locale))),
 	}
 }

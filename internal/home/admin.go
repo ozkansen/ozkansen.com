@@ -32,6 +32,7 @@ func (s *Store) ListProjects(ctx context.Context) ([]ProjectRow, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT id::text, slug, title, COALESCE(year, 0), featured, sort_order, published
 FROM projects
+WHERE locale = 'tr'
 ORDER BY sort_order ASC, year DESC NULLS LAST, title ASC`)
 	if err != nil {
 		return nil, fmt.Errorf("projeler listesi: %w", err)
@@ -64,6 +65,7 @@ func (s *Store) ListPosts(ctx context.Context) ([]PostRow, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT id::text, slug, title, status, published_at
 FROM posts
+WHERE locale = 'tr'
 ORDER BY published_at DESC NULLS LAST, created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("yazılar listesi: %w", err)
@@ -125,7 +127,7 @@ UPDATE homepage SET
     bing_site_verification = $23,
     about_page_md = $24,
     updated_at = now()
-WHERE id = 1`,
+WHERE locale = 'tr'`,
 		h.Name,
 		h.SEOTitle,
 		h.SEODescription,

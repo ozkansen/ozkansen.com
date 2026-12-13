@@ -19,7 +19,7 @@ func (s *Store) SiteMeta(ctx context.Context) (SiteMeta, error) {
 	var meta SiteMeta
 	err := s.pool.QueryRow(ctx, `
 SELECT name, seo_description, og_image_url, google_site_verification, bing_site_verification
-FROM homepage WHERE id = 1`).Scan(
+FROM homepage WHERE locale = 'tr'`).Scan(
 		&meta.Name,
 		&meta.Description,
 		&meta.OGImageURL,
@@ -42,7 +42,7 @@ func (s *Store) RSSPosts(ctx context.Context, limit int) ([]PostDetail, error) {
 	rows, err := s.pool.Query(ctx, `
 SELECT slug, title, excerpt, published_at
 FROM posts
-WHERE status = 'published' AND published_at IS NOT NULL
+WHERE status = 'published' AND published_at IS NOT NULL AND locale = 'tr'
 ORDER BY published_at DESC
 LIMIT $1`, limit)
 	if err != nil {
@@ -66,10 +66,10 @@ LIMIT $1`, limit)
 
 func (s *Store) SitemapItems(ctx context.Context) ([]SitemapItem, error) {
 	rows, err := s.pool.Query(ctx, `
-SELECT '/projeler/' || slug, updated_at FROM projects WHERE published
+SELECT '/projeler/' || slug, updated_at FROM projects WHERE published AND locale = 'tr'
 UNION ALL
 SELECT '/yazilar/' || slug, COALESCE(published_at, updated_at) FROM posts
-WHERE status = 'published' AND published_at IS NOT NULL
+WHERE status = 'published' AND published_at IS NOT NULL AND locale = 'tr'
 ORDER BY 2 DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("sitemap: %w", err)

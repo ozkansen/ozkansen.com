@@ -25,7 +25,7 @@ FROM projects WHERE id = $1::uuid`, id)
 func (s *Store) ProjectBySlug(ctx context.Context, slug string) (Project, error) {
 	return s.projectOne(ctx, `
 SELECT id::text, slug, title, summary, content_md, sector, role, COALESCE(year, 0), stack, sort_order, featured, published
-FROM projects WHERE slug = $1 AND published`, slug)
+FROM projects WHERE slug = $1 AND published AND locale = 'tr'`, slug)
 }
 
 func (s *Store) projectOne(ctx context.Context, query, arg string) (Project, error) {
@@ -108,7 +108,7 @@ FROM posts WHERE id = $1::uuid`, id)
 func (s *Store) PostBySlug(ctx context.Context, slug string) (PostDetail, error) {
 	return s.postOne(ctx, `
 SELECT id::text, slug, title, excerpt, content_md, status, published_at, reading_minutes
-FROM posts WHERE slug = $1 AND status = 'published' AND published_at IS NOT NULL`, slug)
+FROM posts WHERE slug = $1 AND status = 'published' AND published_at IS NOT NULL AND locale = 'tr'`, slug)
 }
 
 func (s *Store) postOne(ctx context.Context, query, arg string) (PostDetail, error) {

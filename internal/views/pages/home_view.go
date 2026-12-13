@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"ozkansen.com/internal/home"
+	"ozkansen.com/internal/i18n"
 	"ozkansen.com/internal/views/ui"
 )
 
@@ -40,6 +41,7 @@ type HomeView struct {
 	AboutPageMD            string
 	SameAs                 []string
 	SiteURL                string
+	Locale                 i18n.Locale
 }
 
 // SampleHome, DB yokken kullanılan örnek görünümü üretir.
@@ -56,6 +58,11 @@ func defaultOGImage(value string) string {
 
 // HomeViewFrom, içerik katmanı modelini templ modeline çevirir.
 func HomeViewFrom(h home.Home) HomeView {
+	return HomeViewFor(h, i18n.TR)
+}
+
+// HomeViewFor, içerik modelini belirli bir locale için görünüme çevirir.
+func HomeViewFor(h home.Home, locale i18n.Locale) HomeView {
 	works := make([]ui.WorkItem, 0, len(h.Works))
 	for index, work := range h.Works {
 		year := ""
@@ -70,7 +77,7 @@ func HomeViewFrom(h home.Home) HomeView {
 			Year:    year,
 			Sector:  work.Sector,
 			Stack:   strings.Join(work.Stack, " · "),
-			Href:    "/projeler/" + work.Slug,
+			Href:    i18n.ProjectPath(locale, work.Slug),
 		})
 	}
 
@@ -80,7 +87,7 @@ func HomeViewFrom(h home.Home) HomeView {
 			Title:     post.Title,
 			DateLabel: home.DateLabel(post.PublishedAt),
 			DateISO:   post.PublishedAt.Format("2006-01-02"),
-			Href:      "/yazilar/" + post.Slug,
+			Href:      i18n.PostPath(locale, post.Slug),
 		})
 	}
 
@@ -134,6 +141,7 @@ func HomeViewFrom(h home.Home) HomeView {
 		AboutPageMD:        h.AboutPageMD,
 		SameAs:             sameAs,
 		SiteURL:            "http://localhost:8080",
+		Locale:             locale,
 	}
 }
 

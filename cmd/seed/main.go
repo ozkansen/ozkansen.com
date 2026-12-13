@@ -60,7 +60,7 @@ func main() {
 
 	_, err = pool.Exec(ctx, `
 INSERT INTO homepage (
-    id, name, seo_title, seo_description,
+    id, locale, name, seo_title, seo_description,
     folio_left, folio_right, continuation_folio_left, continuation_folio_right,
     hero_lines, standfirst, about, about_link_label,
     status_label, status_main, status_meta,
@@ -68,7 +68,7 @@ INSERT INTO homepage (
     contact_note, email, socials,
     og_image_url, google_site_verification, bing_site_verification, about_page_md
 ) VALUES (
-    1, $1, $2, $3,
+    1, 'tr', $1, $2, $3,
     $4, $5, $6, $7,
     $8::jsonb, $9, $10, $11,
     $12, $13, $14,
@@ -119,7 +119,7 @@ ON CONFLICT (id) DO UPDATE SET
 		_, err := pool.Exec(ctx, `
 INSERT INTO projects (slug, title, summary, content_md, sector, role, year, stack, sort_order, featured, published)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, true)
-ON CONFLICT (slug) DO UPDATE SET
+ON CONFLICT (locale, slug) DO UPDATE SET
     title = EXCLUDED.title,
     summary = EXCLUDED.summary,
     content_md = EXCLUDED.content_md,
@@ -144,7 +144,7 @@ ON CONFLICT (slug) DO UPDATE SET
 		_, err := pool.Exec(ctx, `
 INSERT INTO posts (slug, title, excerpt, content_md, status, published_at, reading_minutes)
 VALUES ($1, $2, $3, $4, 'published', $5, $6)
-ON CONFLICT (slug) DO UPDATE SET
+ON CONFLICT (locale, slug) DO UPDATE SET
     title = EXCLUDED.title,
     excerpt = EXCLUDED.excerpt,
     content_md = EXCLUDED.content_md,

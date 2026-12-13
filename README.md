@@ -52,6 +52,14 @@ Seed, `internal/home.Sample()` içeriğini kullanır. Günlük düzenleme `/admi
 - `/llms.txt`: AI ajanları için özet + bağlantı listesi.
 - `SITE_URL` mutlak bağlantılar için kullanılır (üretimde `https://ozkansen.com`).
 
+## Diller
+
+- Yayında yalnızca **TR**; `/en` rotaları henüz açık değil.
+- DB hazır: `posts`/`projects` üzerinde `locale` + `translation_key`, `homepage` üzerinde `locale`.
+- URL planı hazır: `/en/work/{slug}`, `/en/writing/{slug}`, `/en/about`; TR URL’leri değişmedi.
+- `hreflang`, `lang`, `og:locale`, tarih ve nav metinleri locale altyapısına bağlı.
+- EN içerik eklenince ilgili satırlar `locale='en'` ve aynı `translation_key` ile oluşturulacak; TR sorguları etkilenmez.
+
 ## SEO
 
 - Her public sayfada canonical, OG/Twitter, `og:image`.

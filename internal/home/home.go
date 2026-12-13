@@ -10,6 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"ozkansen.com/internal/i18n"
 )
 
 // ErrNotFound, homepage singleton satırı yoksa döner.
@@ -162,19 +164,19 @@ SELECT
     bing_site_verification,
     about_page_md
 FROM homepage
-WHERE id = 1`
+WHERE locale = 'tr'`
 
 const worksQuery = `
 SELECT slug, title, summary, sector, role, COALESCE(year, 0), stack, sort_order, featured
 FROM projects
-WHERE published
+WHERE published AND locale = 'tr'
 ORDER BY featured DESC, sort_order ASC, year DESC NULLS LAST, title ASC
 LIMIT 3`
 
 const postsQuery = `
 SELECT slug, title, excerpt, published_at
 FROM posts
-WHERE status = 'published' AND published_at IS NOT NULL
+WHERE status = 'published' AND published_at IS NOT NULL AND locale = 'tr'
 ORDER BY published_at DESC
 LIMIT 4`
 
@@ -294,15 +296,9 @@ func (s *Store) loadPosts(ctx context.Context) ([]Post, error) {
 	return posts, nil
 }
 
-var trMonths = [...]string{
-	"Oca", "Şub", "Mar", "Nis", "May", "Haz",
-	"Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara",
-}
-
 // DateLabel, Türkçe kısa ay adıyla "12 Kas 2026" üretir.
 func DateLabel(t time.Time) string {
-	t = t.Local()
-	return fmt.Sprintf("%d %s %d", t.Day(), trMonths[t.Month()-1], t.Year())
+	return i18n.DateLabel(i18n.Default, t)
 }
 
 // Slugify, Türkçe karakterleri ASCII karşılıklarına çevirip URL slug'ı üretir.

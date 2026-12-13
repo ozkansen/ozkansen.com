@@ -130,6 +130,12 @@ func TestRouterServesAboutAndSEO(t *testing.T) {
 	if !strings.Contains(home.Body.String(), "application/ld+json") {
 		t.Error("ana sayfada JSON-LD yok")
 	}
+	if !strings.Contains(home.Body.String(), `hreflang="tr"`) {
+		t.Error("ana sayfada hreflang yok")
+	}
+	if !strings.Contains(home.Body.String(), `<html lang="tr">`) {
+		t.Error("ana sayfada html lang yok")
+	}
 }
 
 func TestRouterServesFeeds(t *testing.T) {

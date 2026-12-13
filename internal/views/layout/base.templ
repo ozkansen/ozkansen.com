@@ -8,7 +8,7 @@ import (
 
 templ Base(meta Meta) {
 	<!DOCTYPE html>
-	<html lang="tr">
+	<html lang={ langTag(meta.Locale) }>
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -31,7 +31,13 @@ templ Base(meta Meta) {
 			if meta.Name != "" {
 				<meta property="og:site_name" content={ meta.Name }/>
 			}
-			<meta property="og:locale" content="tr_TR"/>
+			<meta property="og:locale" content={ ogLocale(meta.Locale) }/>
+			for _, alternate := range meta.Alternates {
+				if isContentLocale(alternate.Lang) && alternate.Lang != langTag(meta.Locale) {
+					<meta property="og:locale:alternate" content={ alternate.Lang }/>
+				}
+			<link rel="alternate" hreflang={ alternate.Lang } href={ alternate.Href }/>
+			}
 			if meta.OGImage != "" {
 				<meta property="og:image" content={ meta.OGImage }/>
 				<meta name="twitter:image" content={ meta.OGImage }/>
@@ -56,11 +62,11 @@ templ Base(meta Meta) {
 		</head>
 		<body class="flex min-h-svh flex-col bg-canvas font-sans text-ink antialiased">
 			<a class="skip-link" href="#main">İçeriğe geç</a>
-			@ui.Masthead(meta.Name)
+			@ui.Masthead(meta.Name, meta.Locale)
 			<main id="main" class="flex-1">
 				{ children... }
 			</main>
-			@ui.FooterRail(meta.Name, time.Now().Year())
+			@ui.FooterRail(meta.Name, time.Now().Year(), meta.Locale)
 		</body>
 	</html>
 }

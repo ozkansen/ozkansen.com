@@ -1,17 +1,21 @@
 package ui
 
-import "strconv"
+import (
+	"strconv"
 
-templ Masthead(name string) {
+	"ozkansen.com/internal/i18n"
+)
+
+templ Masthead(name string, locale i18n.Locale) {
 	<header class="border-b border-rule">
 		<div class="shell flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
 			<a href="/" class="whitespace-nowrap font-display text-[1.3rem] leading-none tracking-[-0.01em]">{ name }</a>
 			<nav class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]" aria-label="Ana gezinme">
-				<a class="border-b border-transparent py-1 hover:border-accent" href="/#isler">İşler</a>
-				<a class="border-b border-transparent py-1 hover:border-accent" href="/#yazilar">Yazılar</a>
-				<a class="border-b border-transparent py-1 hover:border-accent" href="/hakkimda">Hakkımda</a>
-				<a class="border-b border-transparent py-1 text-accent hover:border-accent" href="/#iletisim">
-					İletişim <span aria-hidden="true">↗</span>
+				<a class="border-b border-transparent py-1 hover:border-accent" href={ i18n.HomePath(locale) + "#isler" }>{ i18n.For(locale).NavWorks }</a>
+				<a class="border-b border-transparent py-1 hover:border-accent" href={ i18n.HomePath(locale) + "#yazilar" }>{ i18n.For(locale).NavWriting }</a>
+				<a class="border-b border-transparent py-1 hover:border-accent" href={ i18n.AboutPath(locale) }>{ i18n.For(locale).NavAbout }</a>
+				<a class="border-b border-transparent py-1 text-accent hover:border-accent" href={ i18n.HomePath(locale) + "#iletisim" }>
+					{ i18n.For(locale).NavContact } <span aria-hidden="true">↗</span>
 				</a>
 			</nav>
 		</div>
@@ -140,11 +144,11 @@ templ ContactBlock(email, note string, socials []SocialLink) {
 	</section>
 }
 
-templ FooterRail(name string, year int) {
+templ FooterRail(name string, year int, locale i18n.Locale) {
 	<footer class="border-t border-rule">
 		<div class="shell flex flex-wrap items-center justify-between gap-4 py-3.5 text-xs text-muted">
 			<p>© { strconv.Itoa(year) } { name }</p>
-			<a class="border-b border-transparent py-1 text-accent hover:border-accent" href="#main">Başa dön <span aria-hidden="true">↑</span></a>
+			<a class="border-b border-transparent py-1 text-accent hover:border-accent" href="#main">{ i18n.For(locale).BackToTop } <span aria-hidden="true">↑</span></a>
 		</div>
 	</footer>
 }
